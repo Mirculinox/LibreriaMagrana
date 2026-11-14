@@ -1,3 +1,4 @@
+import { ComponentType } from 'react';
 import { default as default_2 } from 'react';
 import { JSX } from 'react';
 
@@ -53,6 +54,15 @@ export declare interface AppSettingsModalProps {
     extraItems?: AppSettingsExtraItem[];
 }
 
+export declare const AutoUpdateNotifier: default_2.FC<AutoUpdateNotifierProps>;
+
+export declare interface AutoUpdateNotifierProps {
+    currentVersion?: string;
+    versionUrl?: string;
+    checkIntervalMs?: number;
+    isCriticalState?: () => boolean;
+}
+
 /**
  * Chip de etiqueta para niveles educativos, categorías y estados.
  *
@@ -68,6 +78,11 @@ declare interface BadgeProps extends default_2.HTMLAttributes<HTMLSpanElement> {
     color?: BadgeColor;
     children: default_2.ReactNode;
 }
+
+/**
+ * Genera la URL de un código QR para compartir enlaces de salas/actividades.
+ */
+export declare function buildQrCodeUrl(targetUrl: string, size?: number, margin?: number): string;
 
 /**
  * Botón estándar del ecosistema Magrana.
@@ -90,6 +105,20 @@ declare type ButtonSize = 'sm' | 'md' | 'lg';
 declare type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
 
 /**
+ * Calcula puntos gamificados aplicando multiplicador temporal (70% base + 30% por rapidez).
+ */
+export declare function calculateGamifiedScore(accuracy: number, maxPoints: number, remainingRatio: number): number;
+
+/**
+ * Calcula una nota provisional sobre 10 combinando parte automática y parte abierta con pesos configurables.
+ */
+export declare function calculateWeightedScore(parts: Array<{
+    earned: number;
+    max: number;
+    weight: number;
+}>): number;
+
+/**
  * Contenedor tarjeta del ecosistema Magrana.
  * Soporta efecto glassmorphism igual al `.glass-panel` de las apps existentes.
  *
@@ -107,6 +136,33 @@ declare interface CardProps extends default_2.HTMLAttributes<HTMLDivElement> {
     padding?: string;
     children: default_2.ReactNode;
 }
+
+export declare const ConfirmDialog: default_2.FC<ConfirmDialogProps>;
+
+export declare interface ConfirmDialogProps {
+    open: boolean;
+    title: string;
+    description?: string;
+    confirmLabel?: string;
+    cancelLabel?: string;
+    danger?: boolean;
+    loading?: boolean;
+    onConfirm: () => void;
+    onCancel: () => void;
+}
+
+export declare const CountdownBadge: default_2.FC<CountdownBadgeProps>;
+
+export declare interface CountdownBadgeProps {
+    seconds: number;
+    warningThreshold?: number;
+    dangerThreshold?: number;
+}
+
+/**
+ * Decodifica el payload de un JWT (por ejemplo tokens LTI 1.3) de forma segura en navegador o Node.
+ */
+export declare function decodeJwtPayload<T = Record<string, unknown>>(token: string): T | null;
 
 export declare interface Definition {
     id: string | number;
@@ -230,6 +286,51 @@ export declare interface DropZone {
     y?: number;
 }
 
+export declare interface EcosystemAppLink {
+    id: string;
+    label: string;
+    href: string;
+    accent?: string;
+}
+
+export declare const EcosystemSwitcher: default_2.FC<EcosystemSwitcherProps>;
+
+export declare interface EcosystemSwitcherProps {
+    currentAppId?: string;
+    portalUrl?: string;
+    apps?: EcosystemAppLink[];
+}
+
+export declare const EmptyState: default_2.FC<EmptyStateProps>;
+
+export declare interface EmptyStateProps {
+    icon?: default_2.ReactNode;
+    title: string;
+    description?: string;
+    action?: default_2.ReactNode;
+}
+
+/**
+ * Evalúa una respuesta de opción múltiple soportando comparación por índice numérico o por texto.
+ */
+export declare function evaluateMultipleChoice(studentAnswer: string | number | null | undefined, correctAnswer: string | number | null | undefined, options?: string[]): boolean;
+
+/**
+ * Formatea segundos en formato MM:SS.
+ */
+export declare function formatTimeMMSS(totalSeconds: number): string;
+
+/**
+ * Extrae un mensaje legible y seguro desde cualquier valor lanzado como error.
+ */
+export declare function getErrorMessage(error: unknown, fallback?: string): string;
+
+/**
+ * Convierte cualquier enlace de YouTube (watch, youtu.be, shorts, embed o ID directo)
+ * a una URL de embed lista para iframe, con soporte opcional de inicio y fin en segundos.
+ */
+export declare function getYouTubeEmbedUrl(url?: string | null, start?: number | string | null, end?: number | string | null): string;
+
 /**
  * Actividad de Mapa de Calor.
  *
@@ -285,6 +386,80 @@ export declare function isPinCorrect(pin: {
 }): boolean;
 
 /**
+ * Comprueba si una URL corresponde a YouTube.
+ */
+export declare function isYouTubeUrl(url?: string | null): boolean;
+
+/**
+ * Wrapper sobre React.lazy que recarga la página una sola vez (con protección anti-bucles)
+ * cuando falla la descarga de un chunk tras un nuevo despliegue.
+ */
+export declare function lazyRetry<T extends ComponentType<any>>(componentImport: () => Promise<{
+    default: T;
+}>, storageKey?: string): default_2.LazyExoticComponent<T>;
+
+export declare interface LtiUserPayload {
+    email?: string;
+    name?: string;
+    full_name?: string;
+    role?: string;
+    magic_token?: string;
+    activity_id?: string;
+    class_id?: string;
+    [key: string]: unknown;
+}
+
+export declare class MagranaErrorBoundary extends default_2.Component<MagranaErrorBoundaryProps, MagranaErrorBoundaryState> {
+    constructor(props: MagranaErrorBoundaryProps);
+    static getDerivedStateFromError(error: Error): MagranaErrorBoundaryState;
+    componentDidCatch(error: Error, errorInfo: default_2.ErrorInfo): void;
+    handleReload: () => void;
+    render(): string | number | bigint | boolean | Iterable<default_2.ReactNode> | Promise<string | number | bigint | boolean | default_2.ReactPortal | default_2.ReactElement<unknown, string | default_2.JSXElementConstructor<any>> | Iterable<default_2.ReactNode> | null | undefined> | default_2.JSX.Element | null | undefined;
+}
+
+export declare interface MagranaErrorBoundaryProps {
+    children: default_2.ReactNode;
+    appName?: string;
+    onErrorReport?: (error: Error, errorInfo: default_2.ErrorInfo) => void;
+    onReset?: () => void;
+}
+
+declare interface MagranaErrorBoundaryState {
+    hasError: boolean;
+    errorMessage: string;
+}
+
+export declare interface MagranaIntegrationContext {
+    guestName?: string;
+    guestSurname?: string;
+    magranaStudentId?: string;
+    magranaActivityId?: string;
+    magranaClassId?: string;
+    magranaUid?: string;
+    studentEmail?: string;
+}
+
+/**
+ * Normaliza opciones de pregunta tipo test desde array, JSON string o lista separada por comas.
+ */
+export declare function normalizeOptions(rawOptions: unknown): string[];
+
+export declare function parseLtiUser(token: string): LtiUserPayload | null;
+
+/**
+ * Persiste el contexto de integración de Magrana en sessionStorage y localStorage.
+ */
+export declare function persistMagranaContext(context: MagranaIntegrationContext, scopeKey?: string): void;
+
+export declare const PinDisplay: default_2.FC<PinDisplayProps>;
+
+export declare interface PinDisplayProps {
+    pin: string;
+    shareUrl?: string;
+    label?: string;
+}
+
+/**
  * Vista de perfil estandarizada y completa para todas las apps Magrana.
  * Muestra avatar, nombre, email, rol, enlace de gestión al Hub y soporte para borrado de datos.
  */
@@ -313,12 +488,61 @@ export declare interface ProfileViewProps {
     children?: default_2.ReactNode;
 }
 
+export declare const QuizOptionButton: default_2.FC<QuizOptionButtonProps>;
+
+export declare interface QuizOptionButtonProps {
+    label: string;
+    index: number;
+    selected?: boolean;
+    status?: 'neutral' | 'selected' | 'correct' | 'incorrect';
+    disabled?: boolean;
+    onClick?: () => void;
+}
+
+export declare const QuizOptionsGrid: default_2.FC<QuizOptionsGridProps>;
+
+export declare interface QuizOptionsGridProps {
+    options: string[];
+    selectedValue?: string | number | null;
+    correctValue?: string | number | null;
+    showFeedback?: boolean;
+    disabled?: boolean;
+    columns?: 1 | 2;
+    onSelect?: (option: string, index: number) => void;
+}
+
 /**
  * Resuelve una URL de imagen que puede ser relativa o absoluta.
  * @param imageUrl - La URL guardada en base de datos
  * @param baseUrl - La URL base del servidor (ej: 'https://mi-api.com'). Por defecto ''
  */
 export declare function resolveImageUrl(imageUrl: string | null | undefined, baseUrl?: string): string;
+
+/**
+ * Resuelve las variables de contexto de Magrana desde URLSearchParams y sessionStorage/localStorage.
+ */
+export declare function resolveMagranaContext(search?: string | URLSearchParams, scopeKey?: string): MagranaIntegrationContext;
+
+/**
+ * Ejecuta una operación asíncrona atrapando cualquier excepción y devolviendo un resultado tipado.
+ */
+export declare function safeAsync<T>(fn: () => Promise<T>, options?: {
+    fallbackMessage?: string;
+    onError?: (message: string, raw: unknown) => void;
+}): Promise<SafeResult<T>>;
+
+export declare type SafeResult<T> = SafeResultOk<T> | SafeResultErr;
+
+export declare interface SafeResultErr {
+    ok: false;
+    error: string;
+    raw: unknown;
+}
+
+export declare interface SafeResultOk<T> {
+    ok: true;
+    data: T;
+}
 
 /**
  * @magrana/ui — Utilidades compartidas para componentes de actividad
@@ -356,6 +580,31 @@ export declare interface SidebarProfileButtonProps {
     isActive?: boolean;
     /** Handler al pulsar */
     onClick?: () => void;
+}
+
+export declare function useCountdown({ initialSeconds, autoStart, onExpire, }: UseCountdownOptions): {
+    secondsLeft: number | null;
+    isRunning: boolean;
+    pause: () => void;
+    resume: () => void;
+    reset: (nextSeconds?: number | null) => void;
+};
+
+export declare interface UseCountdownOptions {
+    initialSeconds: number | null;
+    autoStart?: boolean;
+    onExpire?: () => void;
+}
+
+export declare const WrittenAnswerInput: default_2.FC<WrittenAnswerInputProps>;
+
+export declare interface WrittenAnswerInputProps {
+    value: string;
+    onChange: (value: string) => void;
+    placeholder?: string;
+    maxLength?: number;
+    disabled?: boolean;
+    rows?: number;
 }
 
 export { }

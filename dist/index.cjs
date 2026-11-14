@@ -991,6 +991,869 @@ function ProfileView({ displayName, email, role = "Docente", avatarUrl, avatarGr
 	});
 }
 //#endregion
+//#region src/components/ConfirmDialog/ConfirmDialog.tsx
+var ConfirmDialog = ({ open, title, description, confirmLabel = "Confirmar", cancelLabel = "Cancelar", danger = false, loading = false, onConfirm, onCancel }) => {
+	if (!open) return null;
+	return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+		role: "dialog",
+		"aria-modal": "true",
+		style: {
+			position: "fixed",
+			inset: 0,
+			zIndex: 9999,
+			display: "flex",
+			alignItems: "center",
+			justifyContent: "center",
+			padding: "16px",
+			backgroundColor: "rgba(15, 23, 42, 0.72)",
+			backdropFilter: "blur(4px)"
+		},
+		onClick: onCancel,
+		children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+			onClick: (e) => e.stopPropagation(),
+			style: {
+				width: "100%",
+				maxWidth: "420px",
+				backgroundColor: "#0f172a",
+				color: "#f8fafc",
+				borderRadius: "18px",
+				border: "1px solid rgba(148, 163, 184, 0.2)",
+				padding: "24px",
+				boxShadow: "0 24px 48px rgba(0,0,0,0.4)"
+			},
+			children: [
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h3", {
+					style: {
+						margin: 0,
+						fontSize: "1.125rem",
+						fontWeight: 700
+					},
+					children: title
+				}),
+				description && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+					style: {
+						marginTop: "8px",
+						marginBottom: 0,
+						fontSize: "0.875rem",
+						color: "#94a3b8",
+						lineHeight: 1.5
+					},
+					children: description
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					style: {
+						display: "flex",
+						justifyContent: "flex-end",
+						gap: "10px",
+						marginTop: "22px",
+						flexWrap: "wrap"
+					},
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+						type: "button",
+						disabled: loading,
+						onClick: onCancel,
+						style: {
+							minHeight: "44px",
+							padding: "0 16px",
+							borderRadius: "10px",
+							border: "1px solid rgba(148, 163, 184, 0.25)",
+							backgroundColor: "transparent",
+							color: "#cbd5e1",
+							fontWeight: 600,
+							fontSize: "0.875rem",
+							cursor: "pointer"
+						},
+						children: cancelLabel
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+						type: "button",
+						disabled: loading,
+						onClick: onConfirm,
+						style: {
+							minHeight: "44px",
+							padding: "0 18px",
+							borderRadius: "10px",
+							border: "none",
+							backgroundColor: danger ? "#dc2626" : "#9F1239",
+							color: "#ffffff",
+							fontWeight: 700,
+							fontSize: "0.875rem",
+							cursor: loading ? "not-allowed" : "pointer",
+							opacity: loading ? .6 : 1
+						},
+						children: loading ? "Procesando..." : confirmLabel
+					})]
+				})
+			]
+		})
+	});
+};
+//#endregion
+//#region src/components/EcosystemSwitcher/EcosystemSwitcher.tsx
+var DEFAULT_APPS = [
+	{
+		id: "portal",
+		label: "Portal Magrana",
+		href: "https://magranaedu.com/dashboard",
+		accent: "#9F1239"
+	},
+	{
+		id: "control",
+		label: "Magrana Control",
+		href: "https://control.magranaedu.com",
+		accent: "#10b981"
+	},
+	{
+		id: "actimagen",
+		label: "Actimagen",
+		href: "https://actimagen.magranaedu.com",
+		accent: "#8b5cf6"
+	},
+	{
+		id: "examenes",
+		label: "Exámenes",
+		href: "https://examenes.magranaedu.com",
+		accent: "#3b82f6"
+	},
+	{
+		id: "colab",
+		label: "Magrana Colab",
+		href: "https://colab.magranaedu.com",
+		accent: "#f59e0b"
+	}
+];
+var EcosystemSwitcher = ({ currentAppId, portalUrl, apps = DEFAULT_APPS }) => {
+	const [open, setOpen] = (0, react$1.useState)(false);
+	const resolvedApps = portalUrl ? apps.map((a) => a.id === "portal" ? {
+		...a,
+		href: portalUrl
+	} : a) : apps;
+	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+		style: {
+			position: "relative",
+			display: "inline-block"
+		},
+		children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+			type: "button",
+			onClick: () => setOpen((v) => !v),
+			"aria-expanded": open,
+			style: {
+				minHeight: "40px",
+				display: "inline-flex",
+				alignItems: "center",
+				gap: "8px",
+				padding: "6px 12px",
+				borderRadius: "10px",
+				border: "1px solid rgba(148, 163, 184, 0.25)",
+				backgroundColor: "rgba(15, 23, 42, 0.75)",
+				color: "#f8fafc",
+				fontSize: "0.8125rem",
+				fontWeight: 600,
+				cursor: "pointer"
+			},
+			children: [
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { style: {
+					width: "8px",
+					height: "8px",
+					borderRadius: "9999px",
+					backgroundColor: "#9F1239",
+					display: "inline-block"
+				} }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: "Ecosistema Magrana" }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					style: {
+						fontSize: "0.7rem",
+						opacity: .75
+					},
+					children: open ? "▲" : "▼"
+				})
+			]
+		}), open && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+			style: {
+				position: "absolute",
+				top: "calc(100% + 6px)",
+				left: 0,
+				minWidth: "210px",
+				backgroundColor: "#0f172a",
+				border: "1px solid rgba(148, 163, 184, 0.25)",
+				borderRadius: "12px",
+				padding: "6px",
+				boxShadow: "0 16px 32px rgba(0,0,0,0.35)",
+				zIndex: 999
+			},
+			children: resolvedApps.map((app) => {
+				const isCurrent = app.id === currentAppId;
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("a", {
+					href: app.href,
+					onClick: () => setOpen(false),
+					style: {
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "space-between",
+						minHeight: "40px",
+						padding: "8px 10px",
+						borderRadius: "8px",
+						textDecoration: "none",
+						fontSize: "0.8125rem",
+						fontWeight: isCurrent ? 700 : 500,
+						color: isCurrent ? "#ffffff" : "#cbd5e1",
+						backgroundColor: isCurrent ? "rgba(159, 18, 57, 0.22)" : "transparent"
+					},
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+						style: {
+							display: "inline-flex",
+							alignItems: "center",
+							gap: "8px"
+						},
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { style: {
+							width: "8px",
+							height: "8px",
+							borderRadius: "9999px",
+							backgroundColor: app.accent || "#94a3b8"
+						} }), app.label]
+					}), isCurrent && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						style: {
+							fontSize: "0.6875rem",
+							color: "#fda4af"
+						},
+						children: "Actual"
+					})]
+				}, app.id);
+			})
+		})]
+	});
+};
+//#endregion
+//#region src/components/MagranaErrorBoundary/MagranaErrorBoundary.tsx
+var MagranaErrorBoundary = class extends react$1.default.Component {
+	constructor(props) {
+		super(props);
+		this.state = {
+			hasError: false,
+			errorMessage: ""
+		};
+	}
+	static getDerivedStateFromError(error) {
+		return {
+			hasError: true,
+			errorMessage: error?.message || "Error inesperado en la aplicación."
+		};
+	}
+	componentDidCatch(error, errorInfo) {
+		console.error(`[${this.props.appName || "Magrana"}] ErrorBoundary:`, error, errorInfo);
+		this.props.onErrorReport?.(error, errorInfo);
+	}
+	handleReload = () => {
+		if (this.props.onReset) {
+			this.setState({
+				hasError: false,
+				errorMessage: ""
+			});
+			this.props.onReset();
+		} else if (typeof window !== "undefined") window.location.reload();
+	};
+	render() {
+		if (!this.state.hasError) return this.props.children;
+		return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+			role: "alert",
+			style: {
+				minHeight: "100vh",
+				display: "flex",
+				alignItems: "center",
+				justifyContent: "center",
+				padding: "24px",
+				background: "linear-gradient(135deg, #070b14 0%, #0f172a 100%)",
+				color: "#f8fafc",
+				fontFamily: "system-ui, -apple-system, sans-serif"
+			},
+			children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				style: {
+					width: "100%",
+					maxWidth: "460px",
+					backgroundColor: "rgba(15, 23, 42, 0.85)",
+					border: "1px solid rgba(148, 163, 184, 0.2)",
+					borderRadius: "24px",
+					padding: "32px",
+					textAlign: "center",
+					boxShadow: "0 24px 48px rgba(0,0,0,0.45)"
+				},
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						style: {
+							width: "56px",
+							height: "56px",
+							margin: "0 auto 16px",
+							borderRadius: "16px",
+							backgroundColor: "rgba(239, 68, 68, 0.15)",
+							border: "1px solid rgba(239, 68, 68, 0.35)",
+							display: "flex",
+							alignItems: "center",
+							justifyContent: "center",
+							fontSize: "26px"
+						},
+						children: "⚠️"
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("h2", {
+						style: {
+							margin: "0 0 10px",
+							fontSize: "1.25rem",
+							fontWeight: 700
+						},
+						children: ["Algo ha fallado en ", this.props.appName || "Magrana"]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						style: {
+							margin: "0 0 16px",
+							fontSize: "0.9rem",
+							color: "#94a3b8",
+							lineHeight: 1.5
+						},
+						children: "No te preocupes, tus datos guardados están a salvo. Recarga la página para continuar."
+					}),
+					this.state.errorMessage && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("pre", {
+						style: {
+							margin: "0 0 20px",
+							padding: "10px 12px",
+							borderRadius: "10px",
+							backgroundColor: "rgba(2, 6, 23, 0.65)",
+							color: "#fca5a5",
+							fontSize: "0.75rem",
+							textAlign: "left",
+							overflowX: "auto",
+							whiteSpace: "pre-wrap",
+							wordBreak: "break-word"
+						},
+						children: this.state.errorMessage
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: this.handleReload,
+						style: {
+							minHeight: "44px",
+							padding: "0 22px",
+							borderRadius: "12px",
+							border: "none",
+							backgroundColor: "#9F1239",
+							color: "#ffffff",
+							fontWeight: 700,
+							fontSize: "0.9rem",
+							cursor: "pointer"
+						},
+						children: "Recargar la página"
+					})
+				]
+			})
+		});
+	}
+};
+//#endregion
+//#region src/components/AutoUpdateNotifier/AutoUpdateNotifier.tsx
+var RELOAD_GUARD_KEY = "magrana_last_auto_reload";
+var RELOAD_GUARD_MS = 15e3;
+function isUserTyping() {
+	if (typeof document === "undefined") return false;
+	const el = document.activeElement;
+	if (!el) return false;
+	const tag = el.tagName?.toLowerCase();
+	if (tag === "input" || tag === "textarea" || tag === "select") return true;
+	return Boolean(el.isContentEditable);
+}
+var AutoUpdateNotifier = ({ currentVersion, versionUrl = "/version.json", checkIntervalMs = 45e3, isCriticalState }) => {
+	const [updateAvailable, setUpdateAvailable] = (0, react$1.useState)(false);
+	const [countdown, setCountdown] = (0, react$1.useState)(null);
+	const [dismissedUntil, setDismissedUntil] = (0, react$1.useState)(0);
+	const criticalRef = (0, react$1.useRef)(isCriticalState);
+	criticalRef.current = isCriticalState;
+	const safeReload = (0, react$1.useCallback)(() => {
+		if (typeof window === "undefined") return;
+		const now = Date.now();
+		if (now - Number(window.sessionStorage.getItem(RELOAD_GUARD_KEY) || "0") < RELOAD_GUARD_MS) return;
+		window.sessionStorage.setItem(RELOAD_GUARD_KEY, String(now));
+		window.location.reload();
+	}, []);
+	(0, react$1.useEffect)(() => {
+		if (typeof window === "undefined") return;
+		const handlePreloadError = () => safeReload();
+		window.addEventListener("vite:preloadError", handlePreloadError);
+		return () => window.removeEventListener("vite:preloadError", handlePreloadError);
+	}, [safeReload]);
+	(0, react$1.useEffect)(() => {
+		if (!currentVersion || typeof window === "undefined") return;
+		const checkVersion = async () => {
+			if (Date.now() < dismissedUntil) return;
+			try {
+				const res = await fetch(`${versionUrl}?t=${Date.now()}`, { cache: "no-store" });
+				if (!res.ok) return;
+				const data = await res.json();
+				const remoteVersion = data.version || data.buildTime;
+				if (remoteVersion && String(remoteVersion) !== String(currentVersion)) {
+					setUpdateAvailable(true);
+					if (!isUserTyping() && !criticalRef.current?.()) setCountdown((prev) => prev === null ? 3 : prev);
+				}
+			} catch {}
+		};
+		const interval = window.setInterval(checkVersion, checkIntervalMs);
+		return () => window.clearInterval(interval);
+	}, [
+		currentVersion,
+		versionUrl,
+		checkIntervalMs,
+		dismissedUntil
+	]);
+	(0, react$1.useEffect)(() => {
+		if (countdown === null) return;
+		if (countdown <= 0) {
+			safeReload();
+			return;
+		}
+		const t = window.setTimeout(() => setCountdown((c) => c !== null ? c - 1 : null), 1e3);
+		return () => window.clearTimeout(t);
+	}, [countdown, safeReload]);
+	if (!updateAvailable) return null;
+	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+		role: "status",
+		style: {
+			position: "fixed",
+			bottom: "16px",
+			right: "16px",
+			zIndex: 9998,
+			maxWidth: "340px",
+			backgroundColor: "#0f172a",
+			color: "#f8fafc",
+			border: "1px solid rgba(159, 18, 57, 0.5)",
+			borderRadius: "14px",
+			padding: "14px 16px",
+			boxShadow: "0 16px 32px rgba(0,0,0,0.4)",
+			fontFamily: "system-ui, -apple-system, sans-serif"
+		},
+		children: [
+			/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+				style: {
+					margin: "0 0 6px",
+					fontSize: "0.875rem",
+					fontWeight: 700
+				},
+				children: "Nueva versión disponible"
+			}),
+			/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+				style: {
+					margin: "0 0 12px",
+					fontSize: "0.78rem",
+					color: "#94a3b8"
+				},
+				children: countdown !== null ? `Actualizando automáticamente en ${countdown}s...` : "Hay mejoras listas para aplicar cuando termines."
+			}),
+			/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				style: {
+					display: "flex",
+					gap: "8px",
+					justifyContent: "flex-end"
+				},
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => {
+						setCountdown(null);
+						setUpdateAvailable(false);
+						setDismissedUntil(Date.now() + 3e5);
+					},
+					style: {
+						minHeight: "36px",
+						padding: "0 12px",
+						borderRadius: "8px",
+						border: "1px solid rgba(148, 163, 184, 0.25)",
+						backgroundColor: "transparent",
+						color: "#cbd5e1",
+						fontSize: "0.78rem",
+						fontWeight: 600,
+						cursor: "pointer"
+					},
+					children: "Posponer"
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: safeReload,
+					style: {
+						minHeight: "36px",
+						padding: "0 12px",
+						borderRadius: "8px",
+						border: "none",
+						backgroundColor: "#9F1239",
+						color: "#ffffff",
+						fontSize: "0.78rem",
+						fontWeight: 700,
+						cursor: "pointer"
+					},
+					children: "Recargar ahora"
+				})]
+			})
+		]
+	});
+};
+//#endregion
+//#region src/components/EmptyState/EmptyState.tsx
+var EmptyState = ({ icon, title, description, action }) => {
+	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+		style: {
+			border: "1px dashed rgba(148, 163, 184, 0.35)",
+			borderRadius: "20px",
+			padding: "40px 24px",
+			textAlign: "center",
+			display: "flex",
+			flexDirection: "column",
+			alignItems: "center",
+			justifyContent: "center",
+			gap: "10px"
+		},
+		children: [
+			icon && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				style: {
+					width: "56px",
+					height: "56px",
+					borderRadius: "16px",
+					backgroundColor: "rgba(159, 18, 57, 0.12)",
+					display: "flex",
+					alignItems: "center",
+					justifyContent: "center",
+					marginBottom: "4px"
+				},
+				children: icon
+			}),
+			/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h3", {
+				style: {
+					margin: 0,
+					fontSize: "1.05rem",
+					fontWeight: 700
+				},
+				children: title
+			}),
+			description && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+				style: {
+					margin: 0,
+					fontSize: "0.875rem",
+					opacity: .75,
+					maxWidth: "380px",
+					lineHeight: 1.5
+				},
+				children: description
+			}),
+			action && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				style: { marginTop: "10px" },
+				children: action
+			})
+		]
+	});
+};
+//#endregion
+//#region src/components/Quiz/QuizOptionButton.tsx
+var LETTERS = [
+	"A",
+	"B",
+	"C",
+	"D",
+	"E",
+	"F",
+	"G",
+	"H"
+];
+var QuizOptionButton = ({ label, index, selected = false, status, disabled = false, onClick }) => {
+	const effectiveStatus = status || (selected ? "selected" : "neutral");
+	const palette = {
+		neutral: {
+			bg: "rgba(15, 23, 42, 0.04)",
+			border: "rgba(148, 163, 184, 0.35)",
+			badgeBg: "rgba(148, 163, 184, 0.18)",
+			badgeColor: "inherit"
+		},
+		selected: {
+			bg: "rgba(159, 18, 57, 0.12)",
+			border: "#9F1239",
+			badgeBg: "#9F1239",
+			badgeColor: "#ffffff"
+		},
+		correct: {
+			bg: "rgba(16, 185, 129, 0.14)",
+			border: "#10B981",
+			badgeBg: "#10B981",
+			badgeColor: "#ffffff"
+		},
+		incorrect: {
+			bg: "rgba(239, 68, 68, 0.14)",
+			border: "#EF4444",
+			badgeBg: "#EF4444",
+			badgeColor: "#ffffff"
+		}
+	}[effectiveStatus];
+	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+		type: "button",
+		disabled,
+		onClick,
+		"aria-pressed": selected,
+		style: {
+			width: "100%",
+			minHeight: "52px",
+			padding: "12px 14px",
+			borderRadius: "14px",
+			border: `2px solid ${palette.border}`,
+			backgroundColor: palette.bg,
+			display: "flex",
+			alignItems: "center",
+			gap: "12px",
+			textAlign: "left",
+			cursor: disabled ? "default" : "pointer",
+			transition: "all 0.15s ease",
+			fontSize: "0.95rem",
+			fontWeight: effectiveStatus === "neutral" ? 500 : 700
+		},
+		children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+			style: {
+				width: "30px",
+				height: "30px",
+				borderRadius: "8px",
+				backgroundColor: palette.badgeBg,
+				color: palette.badgeColor,
+				display: "inline-flex",
+				alignItems: "center",
+				justifyContent: "center",
+				fontSize: "0.8rem",
+				fontWeight: 700,
+				flexShrink: 0
+			},
+			children: LETTERS[index] || String(index + 1)
+		}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+			style: {
+				flex: 1,
+				lineHeight: 1.35,
+				wordBreak: "break-word"
+			},
+			children: label
+		})]
+	});
+};
+//#endregion
+//#region src/components/Quiz/QuizOptionsGrid.tsx
+var QuizOptionsGrid = ({ options, selectedValue, correctValue, showFeedback = false, disabled = false, columns = 1, onSelect }) => {
+	return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+		style: {
+			display: "grid",
+			gridTemplateColumns: columns === 2 ? "repeat(auto-fit, minmax(240px, 1fr))" : "1fr",
+			gap: "10px",
+			width: "100%"
+		},
+		children: options.map((opt, idx) => {
+			const isSelected = selectedValue === opt || selectedValue === idx;
+			const isCorrectOption = correctValue === opt || correctValue === idx;
+			let status = isSelected ? "selected" : "neutral";
+			if (showFeedback && correctValue !== void 0 && correctValue !== null) {
+				if (isCorrectOption) status = "correct";
+				else if (isSelected) status = "incorrect";
+			}
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(QuizOptionButton, {
+				label: opt,
+				index: idx,
+				selected: isSelected,
+				status,
+				disabled,
+				onClick: () => onSelect?.(opt, idx)
+			}, `${idx}-${opt}`);
+		})
+	});
+};
+//#endregion
+//#region src/components/Quiz/WrittenAnswerInput.tsx
+var WrittenAnswerInput = ({ value, onChange, placeholder = "Escribe tu respuesta aquí...", maxLength = 2e3, disabled = false, rows = 5 }) => {
+	const wordsCount = value.trim() ? value.trim().split(/\s+/).length : 0;
+	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+		style: {
+			width: "100%",
+			display: "flex",
+			flexDirection: "column",
+			gap: "6px"
+		},
+		children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("textarea", {
+			value,
+			onChange: (e) => onChange(e.target.value),
+			placeholder,
+			maxLength,
+			disabled,
+			rows,
+			style: {
+				width: "100%",
+				padding: "14px",
+				borderRadius: "14px",
+				border: "2px solid rgba(148, 163, 184, 0.35)",
+				fontSize: "0.95rem",
+				lineHeight: 1.5,
+				resize: "vertical",
+				boxSizing: "border-box"
+			}
+		}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+			style: {
+				display: "flex",
+				justifyContent: "space-between",
+				fontSize: "0.75rem",
+				opacity: .7
+			},
+			children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", { children: [
+				wordsCount,
+				" ",
+				wordsCount === 1 ? "palabra" : "palabras"
+			] }), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", { children: [
+				value.length,
+				" / ",
+				maxLength,
+				" caracteres"
+			] })]
+		})]
+	});
+};
+//#endregion
+//#region src/utils/quiz.ts
+/**
+* Normaliza opciones de pregunta tipo test desde array, JSON string o lista separada por comas.
+*/
+function normalizeOptions(rawOptions) {
+	if (!rawOptions) return [];
+	if (Array.isArray(rawOptions)) return rawOptions.map((o) => String(o ?? "").trim()).filter((o) => o.length > 0);
+	if (typeof rawOptions === "string") {
+		const trimmed = rawOptions.trim();
+		if (!trimmed) return [];
+		if (trimmed.startsWith("[")) try {
+			const parsed = JSON.parse(trimmed);
+			if (Array.isArray(parsed)) return parsed.map((o) => String(o ?? "").trim()).filter((o) => o.length > 0);
+		} catch {}
+		return trimmed.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
+	}
+	return [];
+}
+/**
+* Evalúa una respuesta de opción múltiple soportando comparación por índice numérico o por texto.
+*/
+function evaluateMultipleChoice(studentAnswer, correctAnswer, options) {
+	if (studentAnswer === null || studentAnswer === void 0 || correctAnswer === null || correctAnswer === void 0) return false;
+	if (studentAnswer === correctAnswer) return true;
+	if (String(studentAnswer).trim() === String(correctAnswer).trim()) return true;
+	if (options && options.length > 0) {
+		if (typeof correctAnswer === "number" && options[correctAnswer] !== void 0) {
+			if (String(options[correctAnswer]).trim() === String(studentAnswer).trim()) return true;
+		}
+		if (typeof studentAnswer === "number" && options[studentAnswer] !== void 0) {
+			if (String(options[studentAnswer]).trim() === String(correctAnswer).trim()) return true;
+		}
+		const numericCorrect = Number(correctAnswer);
+		const numericStudent = Number(studentAnswer);
+		if (!Number.isNaN(numericCorrect) && options[numericCorrect] === studentAnswer) return true;
+		if (!Number.isNaN(numericStudent) && options[numericStudent] === correctAnswer) return true;
+	}
+	return false;
+}
+/**
+* Calcula puntos gamificados aplicando multiplicador temporal (70% base + 30% por rapidez).
+*/
+function calculateGamifiedScore(accuracy, maxPoints, remainingRatio) {
+	const clampedAccuracy = Math.max(0, Math.min(1, accuracy));
+	const timeMultiplier = .7 + .3 * Math.max(0, Math.min(1, remainingRatio));
+	return Number((clampedAccuracy * maxPoints * timeMultiplier).toFixed(1));
+}
+/**
+* Calcula una nota provisional sobre 10 combinando parte automática y parte abierta con pesos configurables.
+*/
+function calculateWeightedScore(parts) {
+	const validParts = parts.filter((p) => p.max > 0 && p.weight > 0);
+	const totalWeight = validParts.reduce((acc, p) => acc + p.weight, 0);
+	if (totalWeight <= 0) return 0;
+	const weightedSum = validParts.reduce((acc, p) => {
+		return acc + Math.max(0, Math.min(1, p.earned / p.max)) * (p.weight / totalWeight);
+	}, 0);
+	return Number((weightedSum * 10).toFixed(2));
+}
+/**
+* Formatea segundos en formato MM:SS.
+*/
+function formatTimeMMSS(totalSeconds) {
+	const safe = Math.max(0, Math.floor(totalSeconds));
+	const mins = Math.floor(safe / 60);
+	const secs = safe % 60;
+	return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+//#endregion
+//#region src/components/Quiz/CountdownBadge.tsx
+var CountdownBadge = ({ seconds, warningThreshold = 30, dangerThreshold = 10 }) => {
+	const isDanger = seconds <= dangerThreshold;
+	const isWarning = !isDanger && seconds <= warningThreshold;
+	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+		role: "timer",
+		style: {
+			display: "inline-flex",
+			alignItems: "center",
+			gap: "6px",
+			padding: "6px 12px",
+			borderRadius: "9999px",
+			backgroundColor: isDanger ? "rgba(239, 68, 68, 0.16)" : isWarning ? "rgba(245, 158, 11, 0.16)" : "rgba(15, 23, 42, 0.08)",
+			color: isDanger ? "#ef4444" : isWarning ? "#d97706" : "inherit",
+			fontFamily: "ui-monospace, SFMono-Regular, monospace",
+			fontWeight: 700,
+			fontSize: "0.9rem"
+		},
+		children: ["⏱ ", formatTimeMMSS(seconds)]
+	});
+};
+//#endregion
+//#region src/components/Lobby/PinDisplay.tsx
+var PinDisplay = ({ pin, shareUrl, label = "PIN de acceso" }) => {
+	const [copied, setCopied] = (0, react$1.useState)(false);
+	const handleCopy = async () => {
+		const textToCopy = shareUrl || pin;
+		if (!textToCopy || typeof navigator === "undefined" || !navigator.clipboard) return;
+		try {
+			await navigator.clipboard.writeText(textToCopy);
+			setCopied(true);
+			window.setTimeout(() => setCopied(false), 2e3);
+		} catch {}
+	};
+	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+		style: {
+			display: "inline-flex",
+			alignItems: "center",
+			gap: "12px",
+			padding: "10px 14px",
+			borderRadius: "14px",
+			border: "1px solid rgba(148, 163, 184, 0.3)",
+			backgroundColor: "rgba(15, 23, 42, 0.06)",
+			flexWrap: "wrap"
+		},
+		children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+			style: {
+				fontSize: "0.7rem",
+				textTransform: "uppercase",
+				letterSpacing: "0.06em",
+				opacity: .7
+			},
+			children: label
+		}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+			style: {
+				fontFamily: "ui-monospace, SFMono-Regular, monospace",
+				fontSize: "1.35rem",
+				fontWeight: 800,
+				letterSpacing: "0.12em"
+			},
+			children: pin
+		})] }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+			type: "button",
+			onClick: handleCopy,
+			style: {
+				minHeight: "38px",
+				padding: "0 12px",
+				borderRadius: "10px",
+				border: "none",
+				backgroundColor: copied ? "#10b981" : "#9F1239",
+				color: "#ffffff",
+				fontSize: "0.8rem",
+				fontWeight: 700,
+				cursor: "pointer"
+			},
+			children: copied ? "¡Copiado!" : shareUrl ? "Copiar enlace" : "Copiar PIN"
+		})]
+	});
+};
+//#endregion
 //#region ../../node_modules/@dnd-kit/utilities/dist/utilities.esm.js
 var canUseDOM = typeof window !== "undefined" && typeof window.document !== "undefined" && typeof window.document.createElement !== "undefined";
 function isWindow(element) {
@@ -6200,18 +7063,241 @@ function HeatmapActivity({ slide, onNext, baseUrl = "" }) {
 	});
 }
 //#endregion
+//#region src/utils/errorHandling.ts
+/**
+* Extrae un mensaje legible y seguro desde cualquier valor lanzado como error.
+*/
+function getErrorMessage(error, fallback = "Ha ocurrido un error inesperado. Inténtalo de nuevo.") {
+	if (!error) return fallback;
+	if (typeof error === "string") return error.trim() || fallback;
+	if (error instanceof Error) return error.message || fallback;
+	if (typeof error === "object") {
+		const maybeObj = error;
+		if (typeof maybeObj.message === "string" && maybeObj.message.trim()) return maybeObj.message;
+		if (typeof maybeObj.error_description === "string" && maybeObj.error_description.trim()) return maybeObj.error_description;
+		if (typeof maybeObj.error === "string" && maybeObj.error.trim()) return maybeObj.error;
+	}
+	return fallback;
+}
+/**
+* Ejecuta una operación asíncrona atrapando cualquier excepción y devolviendo un resultado tipado.
+*/
+async function safeAsync(fn, options) {
+	try {
+		return {
+			ok: true,
+			data: await fn()
+		};
+	} catch (err) {
+		const message = getErrorMessage(err, options?.fallbackMessage);
+		options?.onError?.(message, err);
+		return {
+			ok: false,
+			error: message,
+			raw: err
+		};
+	}
+}
+/**
+* Wrapper sobre React.lazy que recarga la página una sola vez (con protección anti-bucles)
+* cuando falla la descarga de un chunk tras un nuevo despliegue.
+*/
+function lazyRetry(componentImport, storageKey = "magrana_lazy_retry") {
+	return (0, react$1.lazy)(async () => {
+		const hasRetried = typeof window !== "undefined" && window.sessionStorage.getItem(storageKey) === "true";
+		try {
+			const component = await componentImport();
+			if (typeof window !== "undefined") window.sessionStorage.removeItem(storageKey);
+			return component;
+		} catch (error) {
+			if (typeof window !== "undefined" && !hasRetried) {
+				window.sessionStorage.setItem(storageKey, "true");
+				window.location.reload();
+				return new Promise(() => {});
+			}
+			throw error;
+		}
+	});
+}
+//#endregion
+//#region src/utils/media.ts
+/**
+* Comprueba si una URL corresponde a YouTube.
+*/
+function isYouTubeUrl(url) {
+	if (!url) return false;
+	return /(?:youtube\.com|youtu\.be)/i.test(url);
+}
+/**
+* Convierte cualquier enlace de YouTube (watch, youtu.be, shorts, embed o ID directo)
+* a una URL de embed lista para iframe, con soporte opcional de inicio y fin en segundos.
+*/
+function getYouTubeEmbedUrl(url, start, end) {
+	if (!url) return "";
+	let videoId = "";
+	if (url.includes("youtu.be/")) videoId = url.split("youtu.be/")[1].split(/[?#]/)[0];
+	else if (url.includes("youtube.com/shorts/")) videoId = url.split("youtube.com/shorts/")[1].split(/[?#]/)[0];
+	else if (url.includes("youtube.com/embed/")) videoId = url.split("youtube.com/embed/")[1].split(/[?#]/)[0];
+	else if (url.includes("v=")) videoId = url.split("v=")[1].split(/[&?#]/)[0];
+	else videoId = url.trim();
+	if (!videoId) return "";
+	let embedUrl = `https://www.youtube.com/embed/${videoId}?rel=0`;
+	const startSec = start !== void 0 && start !== null && start !== "" ? Number(start) : NaN;
+	const endSec = end !== void 0 && end !== null && end !== "" ? Number(end) : NaN;
+	if (!Number.isNaN(startSec) && startSec >= 0) embedUrl += `&start=${Math.floor(startSec)}`;
+	if (!Number.isNaN(endSec) && endSec > 0) embedUrl += `&end=${Math.floor(endSec)}`;
+	return embedUrl;
+}
+/**
+* Genera la URL de un código QR para compartir enlaces de salas/actividades.
+*/
+function buildQrCodeUrl(targetUrl, size = 240, margin = 1) {
+	return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(targetUrl)}&margin=${margin}`;
+}
+//#endregion
+//#region src/utils/lti.ts
+var STORAGE_PREFIX = "magrana_ctx_";
+/**
+* Decodifica el payload de un JWT (por ejemplo tokens LTI 1.3) de forma segura en navegador o Node.
+*/
+function decodeJwtPayload(token) {
+	try {
+		if (!token || typeof token !== "string") return null;
+		const parts = token.split(".");
+		if (parts.length < 2) return null;
+		const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+		const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
+		if (typeof globalThis.atob === "function") {
+			const binary = globalThis.atob(padded);
+			const bytes = new Uint8Array(binary.length);
+			for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+			const jsonPayload = new TextDecoder().decode(bytes);
+			return JSON.parse(jsonPayload);
+		}
+		return null;
+	} catch {
+		return null;
+	}
+}
+function parseLtiUser(token) {
+	return decodeJwtPayload(token);
+}
+/**
+* Resuelve las variables de contexto de Magrana desde URLSearchParams y sessionStorage/localStorage.
+*/
+function resolveMagranaContext(search, scopeKey = "default") {
+	const params = typeof search === "string" ? new URLSearchParams(search) : search instanceof URLSearchParams ? search : typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
+	let stored = {};
+	if (typeof window !== "undefined") try {
+		const raw = window.sessionStorage.getItem(`${STORAGE_PREFIX}${scopeKey}`) || window.localStorage.getItem(`${STORAGE_PREFIX}${scopeKey}`);
+		if (raw) stored = JSON.parse(raw);
+	} catch {
+		stored = {};
+	}
+	return {
+		guestName: params.get("guest_name") || stored.guestName || void 0,
+		guestSurname: params.get("guest_surname") || stored.guestSurname || void 0,
+		magranaStudentId: params.get("magrana_student_id") || stored.magranaStudentId || void 0,
+		magranaActivityId: params.get("magrana_activity_id") || stored.magranaActivityId || void 0,
+		magranaClassId: params.get("magrana_class_id") || stored.magranaClassId || void 0,
+		magranaUid: params.get("magrana_uid") || stored.magranaUid || void 0,
+		studentEmail: params.get("student_email") || params.get("moodle_email") || stored.studentEmail || void 0
+	};
+}
+/**
+* Persiste el contexto de integración de Magrana en sessionStorage y localStorage.
+*/
+function persistMagranaContext(context, scopeKey = "default") {
+	if (typeof window === "undefined") return;
+	try {
+		const serialized = JSON.stringify(context);
+		window.sessionStorage.setItem(`${STORAGE_PREFIX}${scopeKey}`, serialized);
+		window.localStorage.setItem(`${STORAGE_PREFIX}${scopeKey}`, serialized);
+	} catch {}
+}
+//#endregion
+//#region src/utils/useCountdown.ts
+function useCountdown({ initialSeconds, autoStart = true, onExpire }) {
+	const [secondsLeft, setSecondsLeft] = (0, react$1.useState)(initialSeconds);
+	const [isRunning, setIsRunning] = (0, react$1.useState)(autoStart && initialSeconds !== null && initialSeconds > 0);
+	const onExpireRef = (0, react$1.useRef)(onExpire);
+	onExpireRef.current = onExpire;
+	(0, react$1.useEffect)(() => {
+		setSecondsLeft(initialSeconds);
+		setIsRunning(autoStart && initialSeconds !== null && initialSeconds > 0);
+	}, [initialSeconds, autoStart]);
+	(0, react$1.useEffect)(() => {
+		if (!isRunning || secondsLeft === null || secondsLeft <= 0) return;
+		const timer = window.setInterval(() => {
+			setSecondsLeft((prev) => {
+				if (prev === null) return null;
+				if (prev <= 1) {
+					window.clearInterval(timer);
+					setIsRunning(false);
+					onExpireRef.current?.();
+					return 0;
+				}
+				return prev - 1;
+			});
+		}, 1e3);
+		return () => window.clearInterval(timer);
+	}, [isRunning, secondsLeft]);
+	return {
+		secondsLeft,
+		isRunning,
+		pause: (0, react$1.useCallback)(() => setIsRunning(false), []),
+		resume: (0, react$1.useCallback)(() => {
+			setSecondsLeft((prev) => {
+				if (prev !== null && prev > 0) setIsRunning(true);
+				return prev;
+			});
+		}, []),
+		reset: (0, react$1.useCallback)((nextSeconds) => {
+			const val = nextSeconds !== void 0 ? nextSeconds : initialSeconds;
+			setSecondsLeft(val);
+			setIsRunning(autoStart && val !== null && val > 0);
+		}, [initialSeconds, autoStart])
+	};
+}
+//#endregion
 exports.AppSettingsModal = AppSettingsModal;
+exports.AutoUpdateNotifier = AutoUpdateNotifier;
 exports.Badge = Badge;
 exports.Button = Button;
 exports.Card = Card;
+exports.ConfirmDialog = ConfirmDialog;
+exports.CountdownBadge = CountdownBadge;
 exports.DragDropActivity = DragDropActivity;
 exports.DraggableItem = DraggableItem;
 exports.DroppableZone = DroppableZone;
+exports.EcosystemSwitcher = EcosystemSwitcher;
+exports.EmptyState = EmptyState;
 exports.HeatmapActivity = HeatmapActivity;
+exports.MagranaErrorBoundary = MagranaErrorBoundary;
+exports.PinDisplay = PinDisplay;
 exports.ProfileView = ProfileView;
+exports.QuizOptionButton = QuizOptionButton;
+exports.QuizOptionsGrid = QuizOptionsGrid;
 exports.SidebarProfileButton = SidebarProfileButton;
+exports.WrittenAnswerInput = WrittenAnswerInput;
+exports.buildQrCodeUrl = buildQrCodeUrl;
+exports.calculateGamifiedScore = calculateGamifiedScore;
+exports.calculateWeightedScore = calculateWeightedScore;
+exports.decodeJwtPayload = decodeJwtPayload;
+exports.evaluateMultipleChoice = evaluateMultipleChoice;
+exports.formatTimeMMSS = formatTimeMMSS;
+exports.getErrorMessage = getErrorMessage;
+exports.getYouTubeEmbedUrl = getYouTubeEmbedUrl;
 exports.isPinCorrect = isPinCorrect;
+exports.isYouTubeUrl = isYouTubeUrl;
+exports.lazyRetry = lazyRetry;
+exports.normalizeOptions = normalizeOptions;
+exports.parseLtiUser = parseLtiUser;
+exports.persistMagranaContext = persistMagranaContext;
 exports.resolveImageUrl = resolveImageUrl;
+exports.resolveMagranaContext = resolveMagranaContext;
+exports.safeAsync = safeAsync;
 exports.shuffleArray = shuffleArray;
+exports.useCountdown = useCountdown;
 
 //# sourceMappingURL=index.cjs.map
