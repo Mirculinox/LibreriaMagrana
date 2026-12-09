@@ -204,6 +204,40 @@ export declare interface DragDropActivityProps {
     baseUrl?: string;
 }
 
+export declare function DragDropEditor({ imageUrl, pins, onChange, lightMode, }: DragDropEditorProps): default_2.JSX.Element;
+
+export declare interface DragDropEditorProps {
+    imageUrl: string | null;
+    pins: DragDropPin[];
+    onChange: (pins: DragDropPin[]) => void;
+    lightMode?: boolean;
+}
+
+export declare interface DragDropPin {
+    id: string;
+    x: number;
+    y: number;
+    label: string;
+    definition?: string;
+}
+
+export declare function DragDropPlayer({ questionKey, imageUrl, pins, value, onChange, reviewMode, }: DragDropPlayerProps): default_2.JSX.Element;
+
+export declare interface DragDropPlayerProps {
+    questionKey: string;
+    imageUrl?: string | null;
+    pins?: DragDropPin[];
+    value: {
+        placements?: Record<string, string>;
+        definitions?: Record<string, string>;
+    } | null | undefined;
+    onChange?: (val: {
+        placements: Record<string, string>;
+        definitions: Record<string, string>;
+    }) => void;
+    reviewMode?: boolean;
+}
+
 export declare interface DragDropSlide {
     question: {
         image_url: string | null;
@@ -239,6 +273,25 @@ declare interface DraggableItemProps {
     isSelected?: boolean;
     /** Callback al hacer clic/tocar el elemento */
     onSelect?: (id: string) => void;
+}
+
+export declare interface DrawingStroke {
+    color: string;
+    width: number;
+    points: [number, number][];
+}
+
+export declare function DrawOnImagePlayer({ imageUrl, value, onChange, reviewMode, }: DrawOnImagePlayerProps): default_2.JSX.Element;
+
+export declare interface DrawOnImagePlayerProps {
+    imageUrl?: string | null;
+    value: {
+        strokes?: DrawingStroke[];
+    } | null | undefined;
+    onChange?: (val: {
+        strokes: DrawingStroke[];
+    }) => void;
+    reviewMode?: boolean;
 }
 
 /**
@@ -310,10 +363,36 @@ export declare interface EmptyStateProps {
     action?: default_2.ReactNode;
 }
 
+export declare function evaluateDragDropPinsAnswer(pins: DragDropPin[], studentAnswer: {
+    placements?: Record<string, string>;
+    definitions?: Record<string, string>;
+} | null | undefined): {
+    earned: number;
+    max: number;
+    ratio: number;
+    isCorrect: boolean;
+};
+
+export declare function evaluateFillBlanksAnswer(expectedList: string[], studentAnswer: unknown): {
+    earned: number;
+    max: number;
+    ratio: number;
+    isCorrect: boolean;
+};
+
+export declare function evaluateMatchingAnswer(pairs: MatchingPair[], studentAnswer: Record<string, string> | null | undefined): {
+    earned: number;
+    max: number;
+    ratio: number;
+    isCorrect: boolean;
+};
+
 /**
  * Evalúa una respuesta de opción múltiple soportando comparación por índice numérico o por texto.
  */
 export declare function evaluateMultipleChoice(studentAnswer: string | number | null | undefined, correctAnswer: string | number | null | undefined, options?: string[]): boolean;
+
+export declare function formatFillBlanksForDisplay(template: string): string;
 
 /**
  * Formatea segundos en formato MM:SS.
@@ -364,6 +443,31 @@ export declare interface HeatmapActivityProps {
     baseUrl?: string;
 }
 
+export declare function HeatmapEditor({ imageUrl, zones, onChange, lightMode, }: HeatmapEditorProps): default_2.JSX.Element;
+
+export declare interface HeatmapEditorProps {
+    imageUrl: string | null;
+    zones: HeatmapZone[];
+    onChange: (zones: HeatmapZone[]) => void;
+    lightMode?: boolean;
+}
+
+export declare function HeatmapPlayer({ imageUrl, zones, value, onChange, reviewMode, }: HeatmapPlayerProps): default_2.JSX.Element;
+
+export declare interface HeatmapPlayerProps {
+    imageUrl?: string | null;
+    zones?: HeatmapZone[];
+    value: {
+        x: number;
+        y: number;
+    } | null | undefined;
+    onChange?: (val: {
+        x: number;
+        y: number;
+    }) => void;
+    reviewMode?: boolean;
+}
+
 export declare interface HeatmapSlide {
     question: {
         image_url: string | null;
@@ -372,6 +476,14 @@ export declare interface HeatmapSlide {
         radius?: number;
     };
 }
+
+export declare interface HeatmapZone {
+    x: number;
+    y: number;
+    radius: number;
+}
+
+export declare function isBlankAnswerCorrect(studentVal: string, expectedSpec: string): boolean;
 
 /**
  * Calcula si un pin está dentro de la zona circular correcta de un mapa de calor.
@@ -384,6 +496,8 @@ export declare function isPinCorrect(pin: {
     y: number;
     radius: number;
 }): boolean;
+
+export declare function isPointInHeatmapZones(x: number, y: number, zones: HeatmapZone[]): boolean;
 
 /**
  * Comprueba si una URL corresponde a YouTube.
@@ -440,9 +554,26 @@ export declare interface MagranaIntegrationContext {
 }
 
 /**
+ * Tipos y lógica pura compartida de preguntas interactivas y visuales
+ * (Relacionar, Rellenar huecos, Mapa de calor, Arrastrar sobre imagen, Pin y escribe, Dibujar sobre imagen).
+ * Fuente única de verdad para Actimagen y Magrana Exámenes.
+ */
+export declare interface MatchingPair {
+    left: string;
+    right: string;
+}
+
+export declare function normalizeCompareText(val: string): string;
+
+/**
  * Normaliza opciones de pregunta tipo test desde array, JSON string o lista separada por comas.
  */
 export declare function normalizeOptions(rawOptions: unknown): string[];
+
+export declare function parseFillBlanksTemplate(template: string): {
+    parts: string[];
+    answers: string[];
+};
 
 export declare function parseLtiUser(token: string): LtiUserPayload | null;
 
@@ -450,6 +581,23 @@ export declare function parseLtiUser(token: string): LtiUserPayload | null;
  * Persiste el contexto de integración de Magrana en sessionStorage y localStorage.
  */
 export declare function persistMagranaContext(context: MagranaIntegrationContext, scopeKey?: string): void;
+
+export declare function PinAndWritePlayer({ imageUrl, value, onChange, reviewMode, }: PinAndWritePlayerProps): default_2.JSX.Element;
+
+export declare interface PinAndWritePlayerProps {
+    imageUrl?: string | null;
+    value: {
+        x?: number;
+        y?: number;
+        text?: string;
+    } | null | undefined;
+    onChange?: (val: {
+        x?: number;
+        y?: number;
+        text: string;
+    }) => void;
+    reviewMode?: boolean;
+}
 
 export declare const PinDisplay: default_2.FC<PinDisplayProps>;
 

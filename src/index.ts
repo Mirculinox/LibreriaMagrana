@@ -73,3 +73,37 @@ export {
 
 export { useCountdown } from './utils/useCountdown';
 export type { UseCountdownOptions } from './utils/useCountdown';
+
+// ─── Motor Compartido de Preguntas Visuales e Interactivas (Actimagen + Exámenes) ──
+export {
+  normalizeCompareText,
+  parseFillBlanksTemplate,
+  isBlankAnswerCorrect,
+  formatFillBlanksForDisplay,
+  isPointInHeatmapZones,
+  evaluateMatchingAnswer,
+  evaluateFillBlanksAnswer,
+  evaluateDragDropPinsAnswer,
+} from './activities/visual/visualQuestionTypes';
+export type {
+  MatchingPair,
+  HeatmapZone,
+  DragDropPin,
+  DrawingStroke,
+} from './activities/visual/visualQuestionTypes';
+
+export { HeatmapEditor, DragDropEditor } from './activities/visual/VisualQuestionEditors';
+export type { HeatmapEditorProps, DragDropEditorProps } from './activities/visual/VisualQuestionEditors';
+
+export {
+  HeatmapPlayer,
+  DragDropPlayer,
+  PinAndWritePlayer,
+  DrawOnImagePlayer,
+} from './activities/visual/VisualQuestionPlayers';
+export type {
+  HeatmapPlayerProps,
+  DragDropPlayerProps,
+  PinAndWritePlayerProps,
+  DrawOnImagePlayerProps,
+} from './activities/visual/VisualQuestionPlayers';

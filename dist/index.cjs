@@ -7260,6 +7260,1371 @@ function useCountdown({ initialSeconds, autoStart = true, onExpire }) {
 	};
 }
 //#endregion
+//#region src/activities/visual/visualQuestionTypes.ts
+function normalizeCompareText(val) {
+	return String(val || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
+}
+function parseFillBlanksTemplate(template) {
+	const text = String(template || "");
+	const regex = /\{\{([^}]+)\}\}/g;
+	const parts = [];
+	const answers = [];
+	let lastIndex = 0;
+	let match;
+	while ((match = regex.exec(text)) !== null) {
+		parts.push(text.slice(lastIndex, match.index));
+		answers.push(match[1].trim());
+		lastIndex = regex.lastIndex;
+	}
+	parts.push(text.slice(lastIndex));
+	return {
+		parts,
+		answers
+	};
+}
+function isBlankAnswerCorrect(studentVal, expectedSpec) {
+	const cleanStudent = normalizeCompareText(studentVal);
+	if (!cleanStudent) return false;
+	return String(expectedSpec || "").split("|").map(normalizeCompareText).filter(Boolean).includes(cleanStudent);
+}
+function formatFillBlanksForDisplay(template) {
+	return String(template || "").replace(/\{\{([^}]+)\}\}/g, " ________ ");
+}
+function isPointInHeatmapZones(x, y, zones) {
+	if (!Array.isArray(zones) || zones.length === 0) return false;
+	if (Number.isNaN(x) || Number.isNaN(y)) return false;
+	return zones.some((z) => Math.hypot(x - Number(z.x), y - Number(z.y)) <= Number(z.radius || 10));
+}
+function evaluateMatchingAnswer(pairs, studentAnswer) {
+	if (!Array.isArray(pairs) || pairs.length === 0) return {
+		earned: 0,
+		max: 1,
+		ratio: 0,
+		isCorrect: false
+	};
+	const map = studentAnswer && typeof studentAnswer === "object" ? studentAnswer : {};
+	let correct = 0;
+	pairs.forEach((pair, idx) => {
+		const chosen = map[String(idx)] ?? map[idx];
+		if (typeof chosen === "string" && normalizeCompareText(chosen) === normalizeCompareText(pair.right)) correct++;
+	});
+	return {
+		earned: correct,
+		max: pairs.length,
+		ratio: correct / pairs.length,
+		isCorrect: correct === pairs.length
+	};
+}
+function evaluateFillBlanksAnswer(expectedList, studentAnswer) {
+	if (!Array.isArray(expectedList) || expectedList.length === 0) return {
+		earned: 0,
+		max: 1,
+		ratio: 0,
+		isCorrect: false
+	};
+	const arr = Array.isArray(studentAnswer) ? studentAnswer.map((v) => String(v || "")) : studentAnswer && typeof studentAnswer === "object" ? expectedList.map((_, i) => String(studentAnswer[i] ?? studentAnswer[String(i)] ?? "")) : [];
+	let correct = 0;
+	expectedList.forEach((exp, idx) => {
+		if (isBlankAnswerCorrect(arr[idx] || "", exp)) correct++;
+	});
+	return {
+		earned: correct,
+		max: expectedList.length,
+		ratio: correct / expectedList.length,
+		isCorrect: correct === expectedList.length
+	};
+}
+function evaluateDragDropPinsAnswer(pins, studentAnswer) {
+	if (!Array.isArray(pins) || pins.length === 0) return {
+		earned: 0,
+		max: 1,
+		ratio: 0,
+		isCorrect: false
+	};
+	const hasDefs = pins.some((p) => String(p.definition || "").trim().length > 0);
+	const placements = studentAnswer?.placements || {};
+	const defs = studentAnswer?.definitions || {};
+	let earned = 0;
+	const max = pins.length * (hasDefs ? 2 : 1);
+	pins.forEach((pin) => {
+		if (String(placements[pin.id] || "") === String(pin.id)) earned++;
+		if (hasDefs) {
+			const expectedDef = normalizeCompareText(pin.definition || "");
+			const chosenDef = normalizeCompareText(defs[pin.id] || "");
+			if (expectedDef && chosenDef === expectedDef) earned++;
+		}
+	});
+	return {
+		earned,
+		max,
+		ratio: max > 0 ? earned / max : 0,
+		isCorrect: earned === max
+	};
+}
+//#endregion
+//#region src/activities/visual/VisualQuestionEditors.tsx
+function getClickPercent(e) {
+	const rect = e.currentTarget.getBoundingClientRect();
+	const x = Math.max(0, Math.min(100, (e.clientX - rect.left) / rect.width * 100));
+	const y = Math.max(0, Math.min(100, (e.clientY - rect.top) / rect.height * 100));
+	return {
+		x: Number(x.toFixed(1)),
+		y: Number(y.toFixed(1))
+	};
+}
+function HeatmapEditor({ imageUrl, zones, onChange, lightMode = false }) {
+	if (!imageUrl) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+		style: {
+			borderRadius: "12px",
+			border: `1px dashed ${lightMode ? "#fcd34d" : "rgba(245,158,11,0.35)"}`,
+			background: lightMode ? "rgba(255,251,235,0.8)" : "rgba(245,158,11,0.1)",
+			color: lightMode ? "#92400e" : "#fcd34d",
+			padding: "1rem",
+			fontSize: "0.78rem",
+			fontWeight: 600,
+			textAlign: "center"
+		},
+		children: "Primero adjunta una imagen abajo para marcar la zona correcta sobre ella."
+	});
+	const handleAddZone = (e) => {
+		const pt = getClickPercent(e);
+		onChange([...zones, {
+			x: pt.x,
+			y: pt.y,
+			radius: 10
+		}]);
+	};
+	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+		style: {
+			display: "flex",
+			flexDirection: "column",
+			gap: "0.75rem"
+		},
+		children: [
+			/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				style: {
+					display: "flex",
+					alignItems: "center",
+					justifyContent: "space-between",
+					gap: "0.5rem",
+					fontSize: "0.78rem"
+				},
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+					style: {
+						fontWeight: 700,
+						color: lightMode ? "#3f3f46" : "#fcd34d"
+					},
+					children: [
+						"🎯 Haz clic en la imagen para marcar zona(s) correcta(s) (",
+						zones.length,
+						")"
+					]
+				}), zones.length > 0 && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => onChange([]),
+					style: {
+						background: "transparent",
+						border: "none",
+						color: "#f87171",
+						fontSize: "0.72rem",
+						fontWeight: 700,
+						cursor: "pointer"
+					},
+					children: "Limpiar zonas"
+				})]
+			}),
+			/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				style: {
+					display: "flex",
+					justifyContent: "center",
+					background: "rgba(0,0,0,0.32)",
+					borderRadius: "12px",
+					padding: "0.5rem",
+					border: "1px solid rgba(255,255,255,0.1)"
+				},
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					onClick: handleAddZone,
+					style: {
+						position: "relative",
+						display: "inline-block",
+						cursor: "crosshair",
+						userSelect: "none",
+						maxWidth: "100%"
+					},
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("img", {
+						src: imageUrl,
+						alt: "Editor mapa de calor",
+						draggable: false,
+						style: {
+							maxHeight: "16rem",
+							width: "auto",
+							maxWidth: "100%",
+							borderRadius: "8px",
+							display: "block"
+						}
+					}), zones.map((z, idx) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						style: {
+							position: "absolute",
+							left: `${z.x}%`,
+							top: `${z.y}%`,
+							width: `${z.radius * 2}%`,
+							aspectRatio: "1 / 1",
+							transform: "translate(-50%, -50%)",
+							borderRadius: "9999px",
+							background: "rgba(16,185,129,0.28)",
+							border: "2px solid #34d399",
+							pointerEvents: "none",
+							display: "flex",
+							alignItems: "center",
+							justifyContent: "center"
+						},
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							style: {
+								fontSize: "10px",
+								fontWeight: 900,
+								color: "#fff",
+								background: "#047857",
+								padding: "1px 6px",
+								borderRadius: "9999px"
+							},
+							children: idx + 1
+						})
+					}, idx))]
+				})
+			}),
+			zones.length > 0 && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				style: {
+					display: "flex",
+					flexDirection: "column",
+					gap: "0.5rem"
+				},
+				children: zones.map((z, idx) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					style: {
+						display: "flex",
+						flexWrap: "wrap",
+						alignItems: "center",
+						gap: "0.75rem",
+						padding: "0.5rem 0.75rem",
+						borderRadius: "10px",
+						border: `1px solid ${lightMode ? "#e4e4e7" : "rgba(255,255,255,0.1)"}`,
+						background: lightMode ? "#fafafa" : "rgba(255,255,255,0.03)",
+						color: lightMode ? "#27272a" : "#e4e4e7",
+						fontSize: "0.78rem"
+					},
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							style: {
+								fontWeight: 900,
+								color: "#10b981"
+							},
+							children: ["Zona #", idx + 1]
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("label", {
+							style: {
+								display: "flex",
+								alignItems: "center",
+								gap: "0.5rem",
+								flex: 1,
+								minWidth: "140px"
+							},
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+								style: { opacity: .75 },
+								children: [
+									"Radio: ",
+									z.radius,
+									"%"
+								]
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+								type: "range",
+								min: 4,
+								max: 28,
+								step: 1,
+								value: z.radius,
+								onChange: (e) => {
+									const next = [...zones];
+									next[idx] = {
+										...next[idx],
+										radius: Number(e.target.value)
+									};
+									onChange(next);
+								},
+								style: {
+									flex: 1,
+									accentColor: "#10b981"
+								}
+							})]
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => onChange(zones.filter((_, i) => i !== idx)),
+							style: {
+								background: "transparent",
+								border: "none",
+								color: "#f87171",
+								cursor: "pointer",
+								fontWeight: 700,
+								fontSize: "0.8rem"
+							},
+							title: "Eliminar zona",
+							children: "✕"
+						})
+					]
+				}, idx))
+			})
+		]
+	});
+}
+function DragDropEditor({ imageUrl, pins, onChange, lightMode = false }) {
+	if (!imageUrl) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+		style: {
+			borderRadius: "12px",
+			border: `1px dashed ${lightMode ? "#a5b4fc" : "rgba(99,102,241,0.35)"}`,
+			background: lightMode ? "rgba(238,242,255,0.8)" : "rgba(99,102,241,0.1)",
+			color: lightMode ? "#3730a3" : "#a5b4fc",
+			padding: "1rem",
+			fontSize: "0.78rem",
+			fontWeight: 600,
+			textAlign: "center"
+		},
+		children: "Primero adjunta una imagen abajo para colocar los puntos de arrastrar elementos."
+	});
+	const handleAddPin = (e) => {
+		const pt = getClickPercent(e);
+		const id = `pin_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+		onChange([...pins, {
+			id,
+			x: pt.x,
+			y: pt.y,
+			label: "",
+			definition: ""
+		}]);
+	};
+	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+		style: {
+			display: "flex",
+			flexDirection: "column",
+			gap: "0.75rem"
+		},
+		children: [
+			/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				style: {
+					display: "flex",
+					alignItems: "center",
+					justifyContent: "space-between",
+					gap: "0.5rem",
+					fontSize: "0.78rem"
+				},
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+					style: {
+						fontWeight: 700,
+						color: lightMode ? "#3f3f46" : "#a5b4fc"
+					},
+					children: [
+						"📍 Haz clic en la imagen para añadir puntos numerados (",
+						pins.length,
+						")"
+					]
+				}), pins.length > 0 && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => onChange([]),
+					style: {
+						background: "transparent",
+						border: "none",
+						color: "#f87171",
+						fontSize: "0.72rem",
+						fontWeight: 700,
+						cursor: "pointer"
+					},
+					children: "Limpiar puntos"
+				})]
+			}),
+			/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				style: {
+					display: "flex",
+					justifyContent: "center",
+					background: "rgba(0,0,0,0.32)",
+					borderRadius: "12px",
+					padding: "0.5rem",
+					border: "1px solid rgba(255,255,255,0.1)"
+				},
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					onClick: handleAddPin,
+					style: {
+						position: "relative",
+						display: "inline-block",
+						cursor: "crosshair",
+						userSelect: "none",
+						maxWidth: "100%"
+					},
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("img", {
+						src: imageUrl,
+						alt: "Editor arrastrar elementos",
+						draggable: false,
+						style: {
+							maxHeight: "16rem",
+							width: "auto",
+							maxWidth: "100%",
+							borderRadius: "8px",
+							display: "block"
+						}
+					}), pins.map((p, idx) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						style: {
+							position: "absolute",
+							left: `${p.x}%`,
+							top: `${p.y}%`,
+							transform: "translate(-50%, -50%)",
+							width: "24px",
+							height: "24px",
+							borderRadius: "9999px",
+							background: "#4f46e5",
+							border: "2px solid #fff",
+							color: "#fff",
+							fontSize: "11px",
+							fontWeight: 900,
+							display: "flex",
+							alignItems: "center",
+							justifyContent: "center",
+							boxShadow: "0 2px 8px rgba(0,0,0,0.45)",
+							pointerEvents: "none"
+						},
+						children: idx + 1
+					}, p.id))]
+				})
+			}),
+			pins.length > 0 && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				style: {
+					display: "flex",
+					flexDirection: "column",
+					gap: "0.5rem"
+				},
+				children: pins.map((p, idx) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					style: {
+						display: "grid",
+						gridTemplateColumns: "auto 1fr 1fr auto",
+						alignItems: "center",
+						gap: "0.5rem",
+						padding: "0.5rem",
+						borderRadius: "10px",
+						border: `1px solid ${lightMode ? "#e4e4e7" : "rgba(255,255,255,0.1)"}`,
+						background: lightMode ? "#fafafa" : "rgba(255,255,255,0.03)"
+					},
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							style: {
+								width: "24px",
+								height: "24px",
+								borderRadius: "9999px",
+								background: "#4f46e5",
+								color: "#fff",
+								fontSize: "0.75rem",
+								fontWeight: 900,
+								display: "flex",
+								alignItems: "center",
+								justifyContent: "center"
+							},
+							children: idx + 1
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+							type: "text",
+							value: p.label,
+							onChange: (e) => {
+								const next = [...pins];
+								next[idx] = {
+									...next[idx],
+									label: e.target.value
+								};
+								onChange(next);
+							},
+							placeholder: `Etiqueta #${idx + 1} *`,
+							style: {
+								width: "100%",
+								minWidth: 0,
+								padding: "0.4rem 0.6rem",
+								borderRadius: "8px",
+								fontSize: "0.78rem",
+								border: `1px solid ${lightMode ? "#d4d4d8" : "rgba(255,255,255,0.15)"}`,
+								background: lightMode ? "#fff" : "rgba(255,255,255,0.06)",
+								color: lightMode ? "#18181b" : "#fff"
+							}
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+							type: "text",
+							value: p.definition || "",
+							onChange: (e) => {
+								const next = [...pins];
+								next[idx] = {
+									...next[idx],
+									definition: e.target.value
+								};
+								onChange(next);
+							},
+							placeholder: "Definición (opcional)",
+							style: {
+								width: "100%",
+								minWidth: 0,
+								padding: "0.4rem 0.6rem",
+								borderRadius: "8px",
+								fontSize: "0.78rem",
+								border: `1px solid ${lightMode ? "#d4d4d8" : "rgba(255,255,255,0.15)"}`,
+								background: lightMode ? "#fff" : "rgba(255,255,255,0.06)",
+								color: lightMode ? "#18181b" : "#fff"
+							}
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => onChange(pins.filter((_, i) => i !== idx)),
+							style: {
+								background: "transparent",
+								border: "none",
+								color: "#f87171",
+								cursor: "pointer",
+								fontWeight: 700,
+								fontSize: "0.8rem"
+							},
+							title: "Quitar punto",
+							children: "✕"
+						})
+					]
+				}, p.id))
+			})
+		]
+	});
+}
+//#endregion
+//#region src/activities/visual/VisualQuestionPlayers.tsx
+function getPointerPercent(e) {
+	const rect = e.currentTarget.getBoundingClientRect();
+	const x = Math.max(0, Math.min(100, (e.clientX - rect.left) / rect.width * 100));
+	const y = Math.max(0, Math.min(100, (e.clientY - rect.top) / rect.height * 100));
+	return [Number(x.toFixed(2)), Number(y.toFixed(2))];
+}
+function HeatmapPlayer({ imageUrl, zones = [], value, onChange, reviewMode = false }) {
+	if (!imageUrl) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+		style: {
+			fontSize: "0.85rem",
+			color: "#d97706",
+			fontWeight: 600
+		},
+		children: "Esta pregunta no tiene imagen adjunta."
+	});
+	const handleClick = (e) => {
+		if (reviewMode || !onChange) return;
+		const [x, y] = getPointerPercent(e);
+		onChange({
+			x,
+			y
+		});
+	};
+	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+		style: {
+			display: "flex",
+			flexDirection: "column",
+			gap: "0.75rem"
+		},
+		children: [!reviewMode && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+			style: {
+				fontSize: "0.82rem",
+				fontWeight: 600,
+				opacity: .85,
+				margin: 0
+			},
+			children: "🎯 Toca o haz clic sobre la imagen para marcar tu respuesta."
+		}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+			style: {
+				display: "flex",
+				justifyContent: "center",
+				background: "rgba(2,6,23,0.9)",
+				borderRadius: "16px",
+				padding: "0.5rem",
+				border: "1px solid rgba(51,65,85,0.6)"
+			},
+			children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				onClick: handleClick,
+				style: {
+					position: "relative",
+					display: "inline-block",
+					maxWidth: "100%",
+					userSelect: "none",
+					cursor: reviewMode ? "default" : "crosshair"
+				},
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("img", {
+						src: imageUrl,
+						alt: "Imagen de la pregunta",
+						draggable: false,
+						style: {
+							maxHeight: "55vh",
+							width: "auto",
+							maxWidth: "100%",
+							borderRadius: "12px",
+							display: "block"
+						}
+					}),
+					reviewMode && zones.map((z, idx) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", { style: {
+						position: "absolute",
+						left: `${z.x}%`,
+						top: `${z.y}%`,
+						width: `${z.radius * 2}%`,
+						aspectRatio: "1 / 1",
+						transform: "translate(-50%, -50%)",
+						borderRadius: "9999px",
+						background: "rgba(16,185,129,0.25)",
+						border: "2px solid #34d399",
+						pointerEvents: "none"
+					} }, idx)),
+					value && typeof value.x === "number" && typeof value.y === "number" && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						style: {
+							position: "absolute",
+							left: `${value.x}%`,
+							top: `${value.y}%`,
+							transform: "translate(-50%, -50%)",
+							width: "28px",
+							height: "28px",
+							borderRadius: "9999px",
+							background: "#e11d48",
+							border: "2px solid #fff",
+							boxShadow: "0 4px 12px rgba(0,0,0,0.45)",
+							display: "flex",
+							alignItems: "center",
+							justifyContent: "center",
+							pointerEvents: "none"
+						},
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { style: {
+							width: "10px",
+							height: "10px",
+							borderRadius: "9999px",
+							background: "#fff"
+						} })
+					})
+				]
+			})
+		})]
+	});
+}
+function DragDropPlayer({ questionKey, imageUrl, pins = [], value, onChange, reviewMode = false }) {
+	const [selectedItemId, setSelectedItemId] = (0, react$1.useState)(null);
+	const placements = value?.placements || {};
+	const definitions = value?.definitions || {};
+	const hasDefs = pins.some((p) => String(p.definition || "").trim().length > 0);
+	const shuffledItems = (0, react$1.useMemo)(() => {
+		let seed = 0;
+		for (let i = 0; i < questionKey.length; i++) seed = seed * 31 + questionKey.charCodeAt(i) >>> 0;
+		const arr = [...pins];
+		for (let i = arr.length - 1; i > 0; i--) {
+			seed = seed * 1664525 + 1013904223 >>> 0;
+			const j = seed % (i + 1);
+			[arr[i], arr[j]] = [arr[j], arr[i]];
+		}
+		return arr;
+	}, [pins, questionKey]);
+	const shuffledDefs = (0, react$1.useMemo)(() => {
+		if (!hasDefs) return [];
+		let seed = 17;
+		for (let i = 0; i < questionKey.length; i++) seed = seed * 37 + questionKey.charCodeAt(i) >>> 0;
+		const arr = pins.map((p) => String(p.definition || "").trim()).filter(Boolean);
+		for (let i = arr.length - 1; i > 0; i--) {
+			seed = seed * 1664525 + 1013904223 >>> 0;
+			const j = seed % (i + 1);
+			[arr[i], arr[j]] = [arr[j], arr[i]];
+		}
+		return arr;
+	}, [
+		pins,
+		hasDefs,
+		questionKey
+	]);
+	const placedIds = Object.values(placements);
+	const availableItems = shuffledItems.filter((p) => !placedIds.includes(p.id));
+	const placeItemOnPin = (pinId, itemId) => {
+		if (reviewMode || !onChange) return;
+		const nextPlacements = { ...placements };
+		Object.keys(nextPlacements).forEach((k) => {
+			if (nextPlacements[k] === itemId) delete nextPlacements[k];
+		});
+		if (itemId) nextPlacements[pinId] = itemId;
+		else delete nextPlacements[pinId];
+		onChange({
+			placements: nextPlacements,
+			definitions
+		});
+		setSelectedItemId(null);
+	};
+	const setDefForPin = (pinId, defText) => {
+		if (reviewMode || !onChange) return;
+		onChange({
+			placements,
+			definitions: {
+				...definitions,
+				[pinId]: defText
+			}
+		});
+	};
+	if (!imageUrl) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+		style: {
+			fontSize: "0.85rem",
+			color: "#d97706",
+			fontWeight: 600
+		},
+		children: "Esta pregunta no tiene imagen adjunta."
+	});
+	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+		style: {
+			display: "flex",
+			flexDirection: "column",
+			gap: "1rem"
+		},
+		children: [
+			!reviewMode && availableItems.length > 0 && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				style: {
+					padding: "0.75rem",
+					borderRadius: "14px",
+					background: "rgba(99,102,241,0.08)",
+					border: "1px solid rgba(99,102,241,0.28)",
+					display: "flex",
+					flexDirection: "column",
+					gap: "0.5rem"
+				},
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+					style: {
+						fontSize: "0.78rem",
+						fontWeight: 700,
+						margin: 0
+					},
+					children: selectedItemId ? "👉 Ahora toca el círculo numerado de la imagen donde corresponde:" : "Toca una etiqueta y luego el número en la imagen (o elige directamente abajo):"
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					style: {
+						display: "flex",
+						flexWrap: "wrap",
+						gap: "0.45rem"
+					},
+					children: availableItems.map((item) => {
+						const active = selectedItemId === item.id;
+						return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setSelectedItemId(active ? null : item.id),
+							style: {
+								padding: "0.35rem 0.75rem",
+								borderRadius: "10px",
+								fontSize: "0.82rem",
+								fontWeight: 700,
+								border: `2px solid ${active ? "#fbbf24" : "#6366f1"}`,
+								background: active ? "#4f46e5" : "var(--magrana-surface, #ffffff)",
+								color: active ? "#ffffff" : "var(--magrana-text, #0f172a)",
+								cursor: "pointer"
+							},
+							children: item.label
+						}, item.id);
+					})
+				})]
+			}),
+			/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				style: {
+					display: "flex",
+					justifyContent: "center",
+					background: "rgba(2,6,23,0.9)",
+					borderRadius: "16px",
+					padding: "0.5rem",
+					border: "1px solid rgba(51,65,85,0.6)"
+				},
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					style: {
+						position: "relative",
+						display: "inline-block",
+						maxWidth: "100%",
+						userSelect: "none"
+					},
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("img", {
+						src: imageUrl,
+						alt: "Imagen con puntos",
+						draggable: false,
+						style: {
+							maxHeight: "50vh",
+							width: "auto",
+							maxWidth: "100%",
+							borderRadius: "12px",
+							display: "block"
+						}
+					}), pins.map((pin, idx) => {
+						const placedItemId = placements[pin.id];
+						const isOccupied = Boolean(placedItemId);
+						const isCorrect = reviewMode && placedItemId === pin.id;
+						const bg = reviewMode ? isCorrect ? "#059669" : "#e11d48" : isOccupied ? "#4f46e5" : selectedItemId ? "#0ea5e9" : "#f59e0b";
+						return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+							type: "button",
+							disabled: reviewMode,
+							onClick: () => {
+								if (selectedItemId) placeItemOnPin(pin.id, selectedItemId);
+							},
+							style: {
+								position: "absolute",
+								left: `${pin.x}%`,
+								top: `${pin.y}%`,
+								transform: "translate(-50%, -50%)",
+								width: "28px",
+								height: "28px",
+								borderRadius: "9999px",
+								border: "2px solid #fff",
+								background: bg,
+								color: bg === "#f59e0b" ? "#0f172a" : "#fff",
+								fontSize: "0.75rem",
+								fontWeight: 900,
+								display: "flex",
+								alignItems: "center",
+								justifyContent: "center",
+								boxShadow: "0 4px 10px rgba(0,0,0,0.45)",
+								cursor: reviewMode ? "default" : "pointer"
+							},
+							children: idx + 1
+						}, pin.id);
+					})]
+				})
+			}),
+			/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				style: {
+					display: "flex",
+					flexDirection: "column",
+					gap: "0.5rem"
+				},
+				children: pins.map((pin, idx) => {
+					const placedId = placements[pin.id] || "";
+					const placedPinObj = pins.find((p) => p.id === placedId);
+					const itemOk = reviewMode && placedId === pin.id;
+					const chosenDef = definitions[pin.id] || "";
+					const defOk = reviewMode && hasDefs && chosenDef.trim().toLowerCase() === String(pin.definition || "").trim().toLowerCase();
+					return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						style: {
+							padding: "0.7rem",
+							borderRadius: "12px",
+							border: `1px solid ${reviewMode ? itemOk && (!hasDefs || defOk) ? "#6ee7b7" : "#fda4af" : "rgba(148,163,184,0.35)"}`,
+							background: reviewMode ? itemOk && (!hasDefs || defOk) ? "#ecfdf5" : "#fff1f2" : "rgba(148,163,184,0.08)",
+							color: reviewMode ? "#0f172a" : "inherit",
+							display: "flex",
+							flexDirection: "column",
+							gap: "0.5rem"
+						},
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							style: {
+								display: "flex",
+								flexWrap: "wrap",
+								alignItems: "center",
+								gap: "0.5rem"
+							},
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								style: {
+									width: "24px",
+									height: "24px",
+									borderRadius: "9999px",
+									background: "#4f46e5",
+									color: "#fff",
+									fontSize: "0.75rem",
+									fontWeight: 900,
+									display: "flex",
+									alignItems: "center",
+									justifyContent: "center",
+									flexShrink: 0
+								},
+								children: idx + 1
+							}), reviewMode ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								style: {
+									fontSize: "0.82rem",
+									fontWeight: 600,
+									display: "flex",
+									flexWrap: "wrap",
+									gap: "0.5rem",
+									alignItems: "center"
+								},
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", { children: ["Alumno: ", /* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: placedPinObj?.label || "(vacío)" })] }), !itemOk && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+									style: {
+										padding: "2px 8px",
+										borderRadius: "6px",
+										background: "#d1fae5",
+										color: "#065f46",
+										fontWeight: 700,
+										fontSize: "0.75rem"
+									},
+									children: ["Correcto: ", pin.label]
+								})]
+							}) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("select", {
+								value: placedId,
+								onChange: (e) => placeItemOnPin(pin.id, e.target.value),
+								style: {
+									flex: 1,
+									minWidth: 0,
+									maxWidth: "100%",
+									boxSizing: "border-box",
+									padding: "0.45rem 0.65rem",
+									borderRadius: "8px",
+									border: "1px solid rgba(148,163,184,0.5)",
+									background: "var(--magrana-surface, #ffffff)",
+									color: "var(--magrana-text, #0f172a)",
+									fontSize: "0.84rem",
+									fontWeight: 700,
+									cursor: "pointer"
+								},
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("option", {
+									value: "",
+									children: [
+										"-- Selecciona etiqueta para #",
+										idx + 1,
+										" --"
+									]
+								}), shuffledItems.map((it) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("option", {
+									value: it.id,
+									children: it.label
+								}, it.id))]
+							})]
+						}), hasDefs && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							style: { paddingLeft: "2rem" },
+							children: reviewMode ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								style: { fontSize: "0.78rem" },
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", { children: [
+									"Definición alumno: ",
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: chosenDef || "(vacía)" }),
+									" ",
+									defOk ? "✓" : "✗"
+								] }), !defOk && pin.definition && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+									style: {
+										color: "#065f46",
+										fontWeight: 700
+									},
+									children: ["Correcta: ", pin.definition]
+								})]
+							}) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("select", {
+								value: chosenDef,
+								onChange: (e) => setDefForPin(pin.id, e.target.value),
+								style: {
+									width: "100%",
+									minWidth: 0,
+									maxWidth: "100%",
+									boxSizing: "border-box",
+									padding: "0.45rem 0.65rem",
+									borderRadius: "8px",
+									border: "1px solid rgba(148,163,184,0.5)",
+									background: "var(--magrana-surface, #ffffff)",
+									color: "var(--magrana-text, #0f172a)",
+									fontSize: "0.78rem",
+									cursor: "pointer"
+								},
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("option", {
+									value: "",
+									children: [
+										"-- Selecciona definición para #",
+										idx + 1,
+										" --"
+									]
+								}), shuffledDefs.map((d, dIdx) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("option", {
+									value: d,
+									children: d.length > 80 ? `${d.slice(0, 77)}…` : d
+								}, dIdx))]
+							})
+						})]
+					}, pin.id);
+				})
+			})
+		]
+	});
+}
+function PinAndWritePlayer({ imageUrl, value, onChange, reviewMode = false }) {
+	const x = value?.x;
+	const y = value?.y;
+	const text = value?.text || "";
+	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+		style: {
+			display: "flex",
+			flexDirection: "column",
+			gap: "1rem"
+		},
+		children: [imageUrl && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+			style: {
+				display: "flex",
+				flexDirection: "column",
+				gap: "0.5rem"
+			},
+			children: [!reviewMode && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+				style: {
+					fontSize: "0.82rem",
+					fontWeight: 600,
+					opacity: .85,
+					margin: 0
+				},
+				children: "📌 1. Haz clic en la imagen para señalar el punto · 2. Justifica abajo tu respuesta."
+			}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				style: {
+					display: "flex",
+					justifyContent: "center",
+					background: "rgba(2,6,23,0.9)",
+					borderRadius: "16px",
+					padding: "0.5rem",
+					border: "1px solid rgba(51,65,85,0.6)"
+				},
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					onClick: (e) => {
+						if (reviewMode || !onChange) return;
+						const [px, py] = getPointerPercent(e);
+						onChange({
+							x: px,
+							y: py,
+							text
+						});
+					},
+					style: {
+						position: "relative",
+						display: "inline-block",
+						maxWidth: "100%",
+						userSelect: "none",
+						cursor: reviewMode ? "default" : "crosshair"
+					},
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("img", {
+						src: imageUrl,
+						alt: "Imagen pin y escribe",
+						draggable: false,
+						style: {
+							maxHeight: "48vh",
+							width: "auto",
+							maxWidth: "100%",
+							borderRadius: "12px",
+							display: "block"
+						}
+					}), typeof x === "number" && typeof y === "number" && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						style: {
+							position: "absolute",
+							left: `${x}%`,
+							top: `${y}%`,
+							transform: "translate(-50%, -50%)",
+							width: "28px",
+							height: "28px",
+							borderRadius: "9999px",
+							background: "#c026d3",
+							border: "2px solid #fff",
+							boxShadow: "0 4px 12px rgba(0,0,0,0.45)",
+							display: "flex",
+							alignItems: "center",
+							justifyContent: "center",
+							pointerEvents: "none"
+						},
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { style: {
+							width: "10px",
+							height: "10px",
+							borderRadius: "9999px",
+							background: "#fff"
+						} })
+					})]
+				})
+			})]
+		}), reviewMode ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+			style: {
+				padding: "1rem",
+				borderRadius: "12px",
+				border: "1px solid #e4e4e7",
+				background: "#fafafa",
+				color: "#09090b"
+			},
+			children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+				style: {
+					fontSize: "0.72rem",
+					textTransform: "uppercase",
+					fontWeight: 900,
+					color: "#52525b",
+					margin: "0 0 0.4rem"
+				},
+				children: "📌 Explicación escrita por el alumno:"
+			}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				style: {
+					fontSize: "0.92rem",
+					fontWeight: 600,
+					whiteSpace: "pre-wrap",
+					background: "#fff",
+					padding: "0.85rem",
+					borderRadius: "8px",
+					border: "1px solid #e4e4e7"
+				},
+				children: text || /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					style: {
+						color: "#a1a1aa",
+						fontStyle: "italic",
+						fontWeight: 400
+					},
+					children: "Sin texto redactado"
+				})
+			})]
+		}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("textarea", {
+			value: text,
+			onPaste: (e) => e.preventDefault(),
+			onDrop: (e) => e.preventDefault(),
+			onChange: (e) => onChange?.({
+				x,
+				y,
+				text: e.target.value
+			}),
+			placeholder: "Escribe aquí tu explicación sobre el punto marcado...",
+			style: {
+				width: "100%",
+				minHeight: "120px",
+				resize: "vertical",
+				padding: "0.85rem",
+				borderRadius: "14px",
+				border: "2px solid rgba(148,163,184,0.5)",
+				background: "var(--magrana-surface, #ffffff)",
+				color: "var(--magrana-text, #0f172a)",
+				fontSize: "0.95rem",
+				userSelect: "text",
+				boxSizing: "border-box"
+			}
+		})]
+	});
+}
+var DRAW_COLORS = [
+	{
+		label: "Rojo",
+		hex: "#ef4444"
+	},
+	{
+		label: "Azul",
+		hex: "#2563eb"
+	},
+	{
+		label: "Verde",
+		hex: "#10b981"
+	},
+	{
+		label: "Amarillo",
+		hex: "#f59e0b"
+	},
+	{
+		label: "Morado",
+		hex: "#9333ea"
+	},
+	{
+		label: "Negro",
+		hex: "#0f172a"
+	},
+	{
+		label: "Blanco",
+		hex: "#ffffff"
+	}
+];
+function DrawOnImagePlayer({ imageUrl, value, onChange, reviewMode = false }) {
+	const strokes = Array.isArray(value?.strokes) ? value.strokes : [];
+	const [color, setColor] = (0, react$1.useState)("#ef4444");
+	const [width, setWidth] = (0, react$1.useState)(.9);
+	const [draftStroke, setDraftStroke] = (0, react$1.useState)(null);
+	const drawingRef = (0, react$1.useRef)(false);
+	if (!imageUrl) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+		style: {
+			fontSize: "0.85rem",
+			color: "#d97706",
+			fontWeight: 600
+		},
+		children: "Esta pregunta no tiene imagen adjunta."
+	});
+	const handlePointerDown = (e) => {
+		if (reviewMode || !onChange) return;
+		e.currentTarget.setPointerCapture(e.pointerId);
+		drawingRef.current = true;
+		const pt = getPointerPercent(e);
+		setDraftStroke({
+			color,
+			width,
+			points: [pt]
+		});
+	};
+	const handlePointerMove = (e) => {
+		if (!drawingRef.current || reviewMode) return;
+		const pt = getPointerPercent(e);
+		setDraftStroke((prev) => {
+			if (!prev) return null;
+			const last = prev.points[prev.points.length - 1];
+			if (last && Math.hypot(pt[0] - last[0], pt[1] - last[1]) < .35) return prev;
+			return {
+				...prev,
+				points: [...prev.points, pt]
+			};
+		});
+	};
+	const finishStroke = () => {
+		if (!drawingRef.current) return;
+		drawingRef.current = false;
+		if (draftStroke && draftStroke.points.length > 0 && onChange) onChange({ strokes: [...strokes, draftStroke] });
+		setDraftStroke(null);
+	};
+	const allStrokes = draftStroke ? [...strokes, draftStroke] : strokes;
+	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+		style: {
+			display: "flex",
+			flexDirection: "column",
+			gap: "0.75rem"
+		},
+		children: [!reviewMode && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+			style: {
+				display: "flex",
+				flexWrap: "wrap",
+				alignItems: "center",
+				justifyContent: "space-between",
+				gap: "0.5rem",
+				padding: "0.6rem 0.75rem",
+				borderRadius: "14px",
+				background: "rgba(148,163,184,0.12)",
+				border: "1px solid rgba(148,163,184,0.3)"
+			},
+			children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				style: {
+					display: "flex",
+					alignItems: "center",
+					gap: "0.4rem",
+					flexWrap: "wrap"
+				},
+				children: DRAW_COLORS.map((c) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+					type: "button",
+					title: c.label,
+					onClick: () => setColor(c.hex),
+					style: {
+						width: "24px",
+						height: "24px",
+						borderRadius: "9999px",
+						backgroundColor: c.hex,
+						border: color === c.hex ? "3px solid #9333ea" : "2px solid rgba(100,116,139,0.5)",
+						transform: color === c.hex ? "scale(1.15)" : "scale(1)",
+						cursor: "pointer"
+					}
+				}, c.hex))
+			}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				style: {
+					display: "flex",
+					alignItems: "center",
+					gap: "0.45rem"
+				},
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("select", {
+						value: width,
+						onChange: (e) => setWidth(Number(e.target.value)),
+						style: {
+							padding: "0.25rem 0.5rem",
+							borderRadius: "8px",
+							border: "1px solid rgba(148,163,184,0.5)",
+							background: "var(--magrana-surface, #ffffff)",
+							color: "var(--magrana-text, #0f172a)",
+							fontSize: "0.76rem",
+							fontWeight: 700,
+							cursor: "pointer"
+						},
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("option", {
+								value: .5,
+								children: "Fino"
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("option", {
+								value: .9,
+								children: "Medio"
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("option", {
+								value: 1.6,
+								children: "Grueso"
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+						type: "button",
+						disabled: strokes.length === 0,
+						onClick: () => onChange?.({ strokes: strokes.slice(0, -1) }),
+						style: {
+							padding: "0.3rem 0.6rem",
+							borderRadius: "8px",
+							border: "1px solid rgba(148,163,184,0.5)",
+							background: "var(--magrana-surface, #ffffff)",
+							color: "var(--magrana-text, #0f172a)",
+							fontSize: "0.76rem",
+							fontWeight: 700,
+							opacity: strokes.length === 0 ? .4 : 1,
+							cursor: strokes.length === 0 ? "not-allowed" : "pointer"
+						},
+						children: "↶ Deshacer"
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+						type: "button",
+						disabled: strokes.length === 0,
+						onClick: () => onChange?.({ strokes: [] }),
+						style: {
+							padding: "0.3rem 0.6rem",
+							borderRadius: "8px",
+							border: "1px solid rgba(239,68,68,0.45)",
+							background: "rgba(239,68,68,0.12)",
+							color: "#ef4444",
+							fontSize: "0.76rem",
+							fontWeight: 700,
+							opacity: strokes.length === 0 ? .4 : 1,
+							cursor: strokes.length === 0 ? "not-allowed" : "pointer"
+						},
+						children: "🗑️ Borrar"
+					})
+				]
+			})]
+		}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+			style: {
+				display: "flex",
+				justifyContent: "center",
+				background: "rgba(2,6,23,0.9)",
+				borderRadius: "16px",
+				padding: "0.5rem",
+				border: "1px solid rgba(51,65,85,0.6)"
+			},
+			children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				onPointerDown: handlePointerDown,
+				onPointerMove: handlePointerMove,
+				onPointerUp: finishStroke,
+				onPointerCancel: finishStroke,
+				style: {
+					position: "relative",
+					display: "inline-block",
+					maxWidth: "100%",
+					userSelect: "none",
+					touchAction: reviewMode ? "auto" : "none",
+					cursor: reviewMode ? "default" : "crosshair"
+				},
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("img", {
+					src: imageUrl,
+					alt: "Lienzo de dibujo",
+					draggable: false,
+					style: {
+						maxHeight: "55vh",
+						width: "auto",
+						maxWidth: "100%",
+						borderRadius: "12px",
+						display: "block"
+					}
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("svg", {
+					viewBox: "0 0 100 100",
+					preserveAspectRatio: "none",
+					style: {
+						position: "absolute",
+						inset: 0,
+						width: "100%",
+						height: "100%",
+						pointerEvents: "none"
+					},
+					children: allStrokes.map((st, idx) => {
+						if (!st.points || st.points.length === 0) return null;
+						if (st.points.length === 1) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
+							cx: st.points[0][0],
+							cy: st.points[0][1],
+							r: st.width * .7,
+							fill: st.color
+						}, idx);
+						const d = st.points.map((pt, i) => `${i === 0 ? "M" : "L"} ${pt[0]} ${pt[1]}`).join(" ");
+						return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", {
+							d,
+							fill: "none",
+							stroke: st.color,
+							strokeWidth: st.width,
+							strokeLinecap: "round",
+							strokeLinejoin: "round"
+						}, idx);
+					})
+				})]
+			})
+		})]
+	});
+}
+//#endregion
 exports.AppSettingsModal = AppSettingsModal;
 exports.AutoUpdateNotifier = AutoUpdateNotifier;
 exports.Badge = Badge;
@@ -7268,12 +8633,18 @@ exports.Card = Card;
 exports.ConfirmDialog = ConfirmDialog;
 exports.CountdownBadge = CountdownBadge;
 exports.DragDropActivity = DragDropActivity;
+exports.DragDropEditor = DragDropEditor;
+exports.DragDropPlayer = DragDropPlayer;
 exports.DraggableItem = DraggableItem;
+exports.DrawOnImagePlayer = DrawOnImagePlayer;
 exports.DroppableZone = DroppableZone;
 exports.EcosystemSwitcher = EcosystemSwitcher;
 exports.EmptyState = EmptyState;
 exports.HeatmapActivity = HeatmapActivity;
+exports.HeatmapEditor = HeatmapEditor;
+exports.HeatmapPlayer = HeatmapPlayer;
 exports.MagranaErrorBoundary = MagranaErrorBoundary;
+exports.PinAndWritePlayer = PinAndWritePlayer;
 exports.PinDisplay = PinDisplay;
 exports.ProfileView = ProfileView;
 exports.QuizOptionButton = QuizOptionButton;
@@ -7284,14 +8655,22 @@ exports.buildQrCodeUrl = buildQrCodeUrl;
 exports.calculateGamifiedScore = calculateGamifiedScore;
 exports.calculateWeightedScore = calculateWeightedScore;
 exports.decodeJwtPayload = decodeJwtPayload;
+exports.evaluateDragDropPinsAnswer = evaluateDragDropPinsAnswer;
+exports.evaluateFillBlanksAnswer = evaluateFillBlanksAnswer;
+exports.evaluateMatchingAnswer = evaluateMatchingAnswer;
 exports.evaluateMultipleChoice = evaluateMultipleChoice;
+exports.formatFillBlanksForDisplay = formatFillBlanksForDisplay;
 exports.formatTimeMMSS = formatTimeMMSS;
 exports.getErrorMessage = getErrorMessage;
 exports.getYouTubeEmbedUrl = getYouTubeEmbedUrl;
+exports.isBlankAnswerCorrect = isBlankAnswerCorrect;
 exports.isPinCorrect = isPinCorrect;
+exports.isPointInHeatmapZones = isPointInHeatmapZones;
 exports.isYouTubeUrl = isYouTubeUrl;
 exports.lazyRetry = lazyRetry;
+exports.normalizeCompareText = normalizeCompareText;
 exports.normalizeOptions = normalizeOptions;
+exports.parseFillBlanksTemplate = parseFillBlanksTemplate;
 exports.parseLtiUser = parseLtiUser;
 exports.persistMagranaContext = persistMagranaContext;
 exports.resolveImageUrl = resolveImageUrl;
