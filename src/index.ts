@@ -107,3 +107,27 @@ export type {
   PinAndWritePlayerProps,
   DrawOnImagePlayerProps,
 } from './activities/visual/VisualQuestionPlayers';
+
+// ─── Núcleo Matemático Transversal (Control + Portal) ────────────────────────
+export {
+  IMPLICIT_TOPIC_PREFIX,
+  resolveTopicActivityWeights,
+  resolveTermTopicWeights,
+  resolveActivityTermId,
+  getActivityUnitShares,
+} from './utils/transversalMath';
+export type {
+  SharedTransversalActivity,
+  SharedTransversalTopic,
+  SharedTransversalCriterion,
+  SharedTransversalTerm,
+} from './utils/transversalMath';
+
+// ─── Resiliencia Offline (Cola de Reenvío Automático de Entregas) ────────────
+export {
+  enqueueOfflineSubmission,
+  getPendingOfflineSubmissions,
+  removeOfflineSubmission,
+  flushOfflineSubmissions,
+} from './utils/offlineQueue';
+export type { OfflineQueuedSubmission } from './utils/offlineQueue';

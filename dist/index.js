@@ -7130,7 +7130,7 @@ function buildQrCodeUrl(targetUrl, size = 240, margin = 1) {
 }
 //#endregion
 //#region src/utils/lti.ts
-var STORAGE_PREFIX = "magrana_ctx_";
+var STORAGE_PREFIX$1 = "magrana_ctx_";
 /**
 * Decodifica el payload de un JWT (por ejemplo tokens LTI 1.3) de forma segura en navegador o Node.
 */
@@ -7163,7 +7163,7 @@ function resolveMagranaContext(search, scopeKey = "default") {
 	const params = typeof search === "string" ? new URLSearchParams(search) : search instanceof URLSearchParams ? search : typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
 	let stored = {};
 	if (typeof window !== "undefined") try {
-		const raw = window.sessionStorage.getItem(`${STORAGE_PREFIX}${scopeKey}`) || window.localStorage.getItem(`${STORAGE_PREFIX}${scopeKey}`);
+		const raw = window.sessionStorage.getItem(`${STORAGE_PREFIX$1}${scopeKey}`) || window.localStorage.getItem(`${STORAGE_PREFIX$1}${scopeKey}`);
 		if (raw) stored = JSON.parse(raw);
 	} catch {
 		stored = {};
@@ -7185,8 +7185,8 @@ function persistMagranaContext(context, scopeKey = "default") {
 	if (typeof window === "undefined") return;
 	try {
 		const serialized = JSON.stringify(context);
-		window.sessionStorage.setItem(`${STORAGE_PREFIX}${scopeKey}`, serialized);
-		window.localStorage.setItem(`${STORAGE_PREFIX}${scopeKey}`, serialized);
+		window.sessionStorage.setItem(`${STORAGE_PREFIX$1}${scopeKey}`, serialized);
+		window.localStorage.setItem(`${STORAGE_PREFIX$1}${scopeKey}`, serialized);
 	} catch {}
 }
 //#endregion
@@ -8599,6 +8599,177 @@ function DrawOnImagePlayer({ imageUrl, value, onChange, reviewMode = false }) {
 	});
 }
 //#endregion
-export { AppSettingsModal, AutoUpdateNotifier, Badge, Button, Card, ConfirmDialog, CountdownBadge, DragDropActivity, DragDropEditor, DragDropPlayer, DraggableItem, DrawOnImagePlayer, DroppableZone, EcosystemSwitcher, EmptyState, HeatmapActivity, HeatmapEditor, HeatmapPlayer, MagranaErrorBoundary, PinAndWritePlayer, PinDisplay, ProfileView, QuizOptionButton, QuizOptionsGrid, SidebarProfileButton, WrittenAnswerInput, buildQrCodeUrl, calculateGamifiedScore, calculateWeightedScore, decodeJwtPayload, evaluateDragDropPinsAnswer, evaluateFillBlanksAnswer, evaluateMatchingAnswer, evaluateMultipleChoice, formatFillBlanksForDisplay, formatTimeMMSS, getErrorMessage, getYouTubeEmbedUrl, isBlankAnswerCorrect, isPinCorrect, isPointInHeatmapZones, isYouTubeUrl, lazyRetry, normalizeCompareText, normalizeOptions, parseFillBlanksTemplate, parseLtiUser, persistMagranaContext, resolveImageUrl, resolveMagranaContext, safeAsync, shuffleArray, useCountdown };
+//#region src/utils/transversalMath.ts
+/**
+* transversalMath.ts
+* Núcleo matemático determinista compartido entre Magrana Control y Magrana Portal
+* para el cálculo de pesos en RAs transversales (temas, trimestres, actividades y criterios).
+*/
+var IMPLICIT_TOPIC_PREFIX = "__sin_tema__";
+/**
+* Calcula los pesos efectivos dentro de un tema (normalizados a 100%) para actividades no-recuperación.
+*/
+function resolveTopicActivityWeights(acts) {
+	const nonRec = acts.filter((a) => a.type !== "recovery");
+	const weights = {};
+	if (nonRec.length === 0) return weights;
+	const explicit = nonRec.filter((a) => a.weight !== void 0 && a.weight !== null && Number(a.weight) > 0);
+	const implicit = nonRec.filter((a) => a.weight === void 0 || a.weight === null || Number(a.weight) <= 0);
+	if (explicit.length === 0) {
+		const eq = 100 / nonRec.length;
+		for (const a of nonRec) weights[a.id] = eq;
+		return weights;
+	}
+	const explicitSum = explicit.reduce((s, a) => s + Number(a.weight), 0);
+	const raw = {};
+	for (const a of explicit) raw[a.id] = Number(a.weight);
+	if (implicit.length > 0) {
+		const fill = explicitSum < 100 ? (100 - explicitSum) / implicit.length : explicitSum / explicit.length;
+		for (const a of implicit) raw[a.id] = fill;
+	}
+	const total = Object.values(raw).reduce((s, v) => s + v, 0);
+	for (const a of nonRec) weights[a.id] = total > 0 ? raw[a.id] / total * 100 : 0;
+	return weights;
+}
+/**
+* Calcula los pesos efectivos de los temas dentro de un mismo trimestre (normalizados a 100%).
+* Ningún tema queda nunca con peso 0 por omisión.
+*/
+function resolveTermTopicWeights(termTopics) {
+	const weights = {};
+	if (termTopics.length === 0) return weights;
+	const explicit = termTopics.filter((t) => t.weight !== void 0 && t.weight !== null && Number(t.weight) > 0);
+	const implicit = termTopics.filter((t) => t.weight === void 0 || t.weight === null || Number(t.weight) <= 0);
+	if (explicit.length === 0) {
+		const eq = 100 / termTopics.length;
+		for (const t of termTopics) weights[t.id] = eq;
+		return weights;
+	}
+	const explicitSum = explicit.reduce((s, t) => s + Number(t.weight), 0);
+	const raw = {};
+	for (const t of explicit) raw[t.id] = Number(t.weight);
+	if (implicit.length > 0) {
+		const fill = explicitSum < 100 ? (100 - explicitSum) / implicit.length : explicitSum / explicit.length;
+		for (const t of implicit) raw[t.id] = fill;
+	}
+	const total = Object.values(raw).reduce((s, v) => s + v, 0);
+	for (const t of termTopics) weights[t.id] = total > 0 ? raw[t.id] / total * 100 : 0;
+	return weights;
+}
+/** Trimestre al que pertenece una actividad (por su tema, su termId o su fecha). */
+function resolveActivityTermId(act, topicsById, terms) {
+	if (act.topicId && topicsById.has(act.topicId)) return topicsById.get(act.topicId).termId;
+	if (act.termId && terms.some((t) => t.id === act.termId)) return act.termId;
+	if (act.date) {
+		const t = terms.find((t) => act.date >= t.startDate && act.date <= t.endDate);
+		if (t) return t.id;
+	}
+	return null;
+}
+/**
+* Reparto orientativo de una actividad entre los RAs / Competencias que trabaja (suma 1).
+* Conserva SIEMPRE cualquier RA marcado explícitamente en `act.raIds` aunque `ceIds` solo cubra una parte.
+*/
+function getActivityUnitShares(act, validUnitIds, criteriaById) {
+	const shares = {};
+	const ceIds = (act.ceIds || []).filter((id) => criteriaById.has(id) && validUnitIds.has(criteriaById.get(id).raId));
+	const explicitRaIds = Array.from(new Set((act.raIds || []).filter((id) => validUnitIds.has(id))));
+	if (ceIds.length > 0) {
+		let total = 0;
+		const ceUnitCount = /* @__PURE__ */ new Set();
+		for (const id of ceIds) {
+			const ce = criteriaById.get(id);
+			const w = Number(ce.weightInCourse) > 0 ? Number(ce.weightInCourse) : Number(ce.weightInRa) > 0 ? Number(ce.weightInRa) : 1;
+			shares[ce.raId] = (shares[ce.raId] || 0) + w;
+			ceUnitCount.add(ce.raId);
+			total += w;
+		}
+		const avgSharePerCeUnit = ceUnitCount.size > 0 ? total / ceUnitCount.size : 1;
+		for (const raId of explicitRaIds) if (!(raId in shares)) {
+			shares[raId] = avgSharePerCeUnit;
+			total += avgSharePerCeUnit;
+		}
+		if (total > 0) for (const k of Object.keys(shares)) shares[k] /= total;
+		return shares;
+	}
+	for (const id of explicitRaIds) shares[id] = 1 / explicitRaIds.length;
+	return shares;
+}
+//#endregion
+//#region src/utils/offlineQueue.ts
+var STORAGE_PREFIX = "magrana_offline_queue_v1_";
+function readQueue(namespace) {
+	if (typeof window === "undefined") return [];
+	try {
+		const raw = window.localStorage.getItem(`${STORAGE_PREFIX}${namespace}`);
+		if (!raw) return [];
+		const parsed = JSON.parse(raw);
+		return Array.isArray(parsed) ? parsed : [];
+	} catch {
+		return [];
+	}
+}
+function writeQueue(namespace, items) {
+	if (typeof window === "undefined") return;
+	try {
+		if (items.length === 0) window.localStorage.removeItem(`${STORAGE_PREFIX}${namespace}`);
+		else window.localStorage.setItem(`${STORAGE_PREFIX}${namespace}`, JSON.stringify(items));
+	} catch {}
+}
+/** Guarda o actualiza una entrega pendiente en la cola local del dispositivo. */
+function enqueueOfflineSubmission(namespace, id, payload, lastError) {
+	const queue = readQueue(namespace);
+	const existingIdx = queue.findIndex((item) => item.id === id);
+	const entry = {
+		id,
+		namespace,
+		createdAt: existingIdx >= 0 ? queue[existingIdx].createdAt : Date.now(),
+		attempts: existingIdx >= 0 ? queue[existingIdx].attempts + 1 : 1,
+		lastError,
+		payload
+	};
+	if (existingIdx >= 0) queue[existingIdx] = entry;
+	else queue.push(entry);
+	writeQueue(namespace, queue);
+	return entry;
+}
+/** Devuelve todas las entregas pendientes para un namespace dado. */
+function getPendingOfflineSubmissions(namespace) {
+	return readQueue(namespace);
+}
+/** Elimina una entrega de la cola una vez confirmada por el servidor. */
+function removeOfflineSubmission(namespace, id) {
+	writeQueue(namespace, readQueue(namespace).filter((item) => item.id !== id));
+}
+/**
+* Intenta reenviar todas las entregas pendientes de un namespace usando el callback `deliver`.
+* Devuelve cuántas se entregaron con éxito y cuántas siguen pendientes.
+*/
+async function flushOfflineSubmissions(namespace, deliver) {
+	const queue = readQueue(namespace);
+	if (queue.length === 0) return {
+		delivered: 0,
+		remaining: 0
+	};
+	let delivered = 0;
+	const remaining = [];
+	for (const item of queue) try {
+		await deliver(item.payload, item);
+		delivered += 1;
+	} catch (err) {
+		remaining.push({
+			...item,
+			attempts: item.attempts + 1,
+			lastError: err instanceof Error ? err.message : String(err)
+		});
+	}
+	writeQueue(namespace, remaining);
+	return {
+		delivered,
+		remaining: remaining.length
+	};
+}
+//#endregion
+export { AppSettingsModal, AutoUpdateNotifier, Badge, Button, Card, ConfirmDialog, CountdownBadge, DragDropActivity, DragDropEditor, DragDropPlayer, DraggableItem, DrawOnImagePlayer, DroppableZone, EcosystemSwitcher, EmptyState, HeatmapActivity, HeatmapEditor, HeatmapPlayer, IMPLICIT_TOPIC_PREFIX, MagranaErrorBoundary, PinAndWritePlayer, PinDisplay, ProfileView, QuizOptionButton, QuizOptionsGrid, SidebarProfileButton, WrittenAnswerInput, buildQrCodeUrl, calculateGamifiedScore, calculateWeightedScore, decodeJwtPayload, enqueueOfflineSubmission, evaluateDragDropPinsAnswer, evaluateFillBlanksAnswer, evaluateMatchingAnswer, evaluateMultipleChoice, flushOfflineSubmissions, formatFillBlanksForDisplay, formatTimeMMSS, getActivityUnitShares, getErrorMessage, getPendingOfflineSubmissions, getYouTubeEmbedUrl, isBlankAnswerCorrect, isPinCorrect, isPointInHeatmapZones, isYouTubeUrl, lazyRetry, normalizeCompareText, normalizeOptions, parseFillBlanksTemplate, parseLtiUser, persistMagranaContext, removeOfflineSubmission, resolveActivityTermId, resolveImageUrl, resolveMagranaContext, resolveTermTopicWeights, resolveTopicActivityWeights, safeAsync, shuffleArray, useCountdown };
 
 //# sourceMappingURL=index.js.map

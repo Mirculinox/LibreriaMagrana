@@ -363,6 +363,9 @@ export declare interface EmptyStateProps {
     action?: default_2.ReactNode;
 }
 
+/** Guarda o actualiza una entrega pendiente en la cola local del dispositivo. */
+export declare function enqueueOfflineSubmission<TPayload>(namespace: string, id: string, payload: TPayload, lastError?: string): OfflineQueuedSubmission<TPayload>;
+
 export declare function evaluateDragDropPinsAnswer(pins: DragDropPin[], studentAnswer: {
     placements?: Record<string, string>;
     definitions?: Record<string, string>;
@@ -392,6 +395,15 @@ export declare function evaluateMatchingAnswer(pairs: MatchingPair[], studentAns
  */
 export declare function evaluateMultipleChoice(studentAnswer: string | number | null | undefined, correctAnswer: string | number | null | undefined, options?: string[]): boolean;
 
+/**
+ * Intenta reenviar todas las entregas pendientes de un namespace usando el callback `deliver`.
+ * Devuelve cuántas se entregaron con éxito y cuántas siguen pendientes.
+ */
+export declare function flushOfflineSubmissions<TPayload>(namespace: string, deliver: (payload: TPayload, item: OfflineQueuedSubmission<TPayload>) => Promise<void>): Promise<{
+    delivered: number;
+    remaining: number;
+}>;
+
 export declare function formatFillBlanksForDisplay(template: string): string;
 
 /**
@@ -400,9 +412,18 @@ export declare function formatFillBlanksForDisplay(template: string): string;
 export declare function formatTimeMMSS(totalSeconds: number): string;
 
 /**
+ * Reparto orientativo de una actividad entre los RAs / Competencias que trabaja (suma 1).
+ * Conserva SIEMPRE cualquier RA marcado explícitamente en `act.raIds` aunque `ceIds` solo cubra una parte.
+ */
+export declare function getActivityUnitShares(act: SharedTransversalActivity, validUnitIds: Set<string>, criteriaById: Map<string, SharedTransversalCriterion>): Record<string, number>;
+
+/**
  * Extrae un mensaje legible y seguro desde cualquier valor lanzado como error.
  */
 export declare function getErrorMessage(error: unknown, fallback?: string): string;
+
+/** Devuelve todas las entregas pendientes para un namespace dado. */
+export declare function getPendingOfflineSubmissions<TPayload>(namespace: string): OfflineQueuedSubmission<TPayload>[];
 
 /**
  * Convierte cualquier enlace de YouTube (watch, youtu.be, shorts, embed o ID directo)
@@ -482,6 +503,13 @@ export declare interface HeatmapZone {
     y: number;
     radius: number;
 }
+
+/**
+ * transversalMath.ts
+ * Núcleo matemático determinista compartido entre Magrana Control y Magrana Portal
+ * para el cálculo de pesos en RAs transversales (temas, trimestres, actividades y criterios).
+ */
+export declare const IMPLICIT_TOPIC_PREFIX = "__sin_tema__";
 
 export declare function isBlankAnswerCorrect(studentVal: string, expectedSpec: string): boolean;
 
@@ -569,6 +597,20 @@ export declare function normalizeCompareText(val: string): string;
  * Normaliza opciones de pregunta tipo test desde array, JSON string o lista separada por comas.
  */
 export declare function normalizeOptions(rawOptions: unknown): string[];
+
+/**
+ * offlineQueue.ts
+ * Cola de reenvío automático persistida en localStorage para entregas de exámenes y actividades.
+ * Protege al alumnado frente a cortes de WiFi del instituto en el momento de pulsar "Entregar".
+ */
+export declare interface OfflineQueuedSubmission<TPayload = unknown> {
+    id: string;
+    namespace: string;
+    createdAt: number;
+    attempts: number;
+    lastError?: string;
+    payload: TPayload;
+}
 
 export declare function parseFillBlanksTemplate(template: string): {
     parts: string[];
@@ -659,6 +701,12 @@ export declare interface QuizOptionsGridProps {
     onSelect?: (option: string, index: number) => void;
 }
 
+/** Elimina una entrega de la cola una vez confirmada por el servidor. */
+export declare function removeOfflineSubmission(namespace: string, id: string): void;
+
+/** Trimestre al que pertenece una actividad (por su tema, su termId o su fecha). */
+export declare function resolveActivityTermId(act: SharedTransversalActivity, topicsById: Map<string, SharedTransversalTopic>, terms: SharedTransversalTerm[]): string | null;
+
 /**
  * Resuelve una URL de imagen que puede ser relativa o absoluta.
  * @param imageUrl - La URL guardada en base de datos
@@ -670,6 +718,17 @@ export declare function resolveImageUrl(imageUrl: string | null | undefined, bas
  * Resuelve las variables de contexto de Magrana desde URLSearchParams y sessionStorage/localStorage.
  */
 export declare function resolveMagranaContext(search?: string | URLSearchParams, scopeKey?: string): MagranaIntegrationContext;
+
+/**
+ * Calcula los pesos efectivos de los temas dentro de un mismo trimestre (normalizados a 100%).
+ * Ningún tema queda nunca con peso 0 por omisión.
+ */
+export declare function resolveTermTopicWeights<T extends SharedTransversalTopic>(termTopics: T[]): Record<string, number>;
+
+/**
+ * Calcula los pesos efectivos dentro de un tema (normalizados a 100%) para actividades no-recuperación.
+ */
+export declare function resolveTopicActivityWeights<T extends SharedTransversalActivity>(acts: T[]): Record<string, number>;
 
 /**
  * Ejecuta una operación asíncrona atrapando cualquier excepción y devolviendo un resultado tipado.
@@ -690,6 +749,40 @@ export declare interface SafeResultErr {
 export declare interface SafeResultOk<T> {
     ok: true;
     data: T;
+}
+
+export declare interface SharedTransversalActivity {
+    id: string;
+    weight?: number;
+    date?: string;
+    termId?: string | null;
+    topicId?: string | null;
+    raIds?: string[];
+    ceIds?: string[];
+    type?: string;
+}
+
+export declare interface SharedTransversalCriterion {
+    id: string;
+    raId: string;
+    name?: string;
+    weightInRa?: number;
+    weightInCourse?: number;
+}
+
+export declare interface SharedTransversalTerm {
+    id: string;
+    startDate: string;
+    endDate: string;
+}
+
+export declare interface SharedTransversalTopic {
+    id: string;
+    name: string;
+    termId: string;
+    order?: number;
+    weight?: number;
+    isImplicit?: boolean;
 }
 
 /**
