@@ -18,6 +18,12 @@
       "require": "./dist/index.cjs",
       "default": "./dist/index.js"
     },
+    "./transversal": {
+      "types": "./dist/transversal.d.ts",
+      "import": "./dist/transversal.js",
+      "require": "./dist/transversal.cjs",
+      "default": "./dist/transversal.js"
+    },
     "./tokens": "./src/tokens/index.css",
     "./style.css": "./src/tokens/index.css"
   },
