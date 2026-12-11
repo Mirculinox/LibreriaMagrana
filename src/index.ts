@@ -131,3 +131,20 @@ export {
   flushOfflineSubmissions,
 } from './utils/offlineQueue';
 export type { OfflineQueuedSubmission } from './utils/offlineQueue';
+
+// ─── Utilidades Puras Compartidas y Banco de Comentarios Rápidos ─────────────
+export {
+  stripAccents,
+  normalizeSearchText,
+  generateJoinCode,
+  formatShortEsDate,
+  copyToClipboard,
+  deterministicShuffle,
+} from './utils/sharedHelpers';
+
+export {
+  QuickFeedbackBank,
+  QUICK_FEEDBACK_STORAGE_KEY,
+  DEFAULT_QUICK_FEEDBACK_COMMENTS,
+} from './components/QuickFeedbackBank/QuickFeedbackBank';
+export type { QuickFeedbackBankProps } from './components/QuickFeedbackBank/QuickFeedbackBank';
