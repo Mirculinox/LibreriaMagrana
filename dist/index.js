@@ -8674,6 +8674,1034 @@ async function flushOfflineSubmissions(namespace, deliver) {
 	};
 }
 //#endregion
-export { AppSettingsModal, AutoUpdateNotifier, Badge, Button, Card, ConfirmDialog, CountdownBadge, DragDropActivity, DragDropEditor, DragDropPlayer, DraggableItem, DrawOnImagePlayer, DroppableZone, EcosystemSwitcher, EmptyState, HeatmapActivity, HeatmapEditor, HeatmapPlayer, IMPLICIT_TOPIC_PREFIX, MagranaErrorBoundary, PinAndWritePlayer, PinDisplay, ProfileView, QuizOptionButton, QuizOptionsGrid, SidebarProfileButton, WrittenAnswerInput, buildQrCodeUrl, calculateGamifiedScore, calculateWeightedScore, decodeJwtPayload, enqueueOfflineSubmission, evaluateDragDropPinsAnswer, evaluateFillBlanksAnswer, evaluateMatchingAnswer, evaluateMultipleChoice, flushOfflineSubmissions, formatFillBlanksForDisplay, formatTimeMMSS, getActivityUnitShares, getErrorMessage, getPendingOfflineSubmissions, getYouTubeEmbedUrl, isBlankAnswerCorrect, isPinCorrect, isPointInHeatmapZones, isYouTubeUrl, lazyRetry, normalizeCompareText, normalizeOptions, parseFillBlanksTemplate, parseLtiUser, persistMagranaContext, removeOfflineSubmission, resolveActivityTermId, resolveImageUrl, resolveMagranaContext, resolveTermTopicWeights, resolveTopicActivityWeights, safeAsync, shuffleArray, useCountdown };
+//#region src/utils/sharedHelpers.ts
+/**
+* Utilidades puras compartidas por todo el ecosistema Magrana Edu
+* (normalización de texto, códigos de sala/PIN, fechas cortas ES, portapapeles y barajado determinista).
+*/
+var JOIN_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+/** Elimina diacríticos/tildes preservando el resto del texto. */
+function stripAccents(text) {
+	return String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+/** Normaliza texto para búsquedas y comparaciones insensibles a tildes/mayúsculas/espacios extra. */
+function normalizeSearchText(text) {
+	return stripAccents(String(text || "")).toLowerCase().replace(/\s+/g, " ").trim();
+}
+/** Genera un código alfanumérico corto (por defecto 6 caracteres) sin caracteres ambiguos (0/O/1/I). */
+function generateJoinCode(length = 6) {
+	const safeLen = Math.max(4, Math.min(12, Math.floor(length)));
+	let code = "";
+	for (let i = 0; i < safeLen; i++) code += JOIN_CODE_ALPHABET[Math.floor(Math.random() * 32)];
+	return code;
+}
+/** Formatea una fecha ISO YYYY-MM-DD a DD/MM/YYYY. */
+function formatShortEsDate(iso) {
+	if (!iso) return "—";
+	const parts = String(iso).slice(0, 10).split("-");
+	if (parts.length !== 3) return String(iso);
+	return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+/** Copia texto al portapapeles con fallback seguro para navegadores/iframes restringidos. */
+async function copyToClipboard(text) {
+	if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) try {
+		await navigator.clipboard.writeText(text);
+		return true;
+	} catch {}
+	if (typeof document !== "undefined") try {
+		const ta = document.createElement("textarea");
+		ta.value = text;
+		ta.style.position = "fixed";
+		ta.style.opacity = "0";
+		document.body.appendChild(ta);
+		ta.select();
+		const ok = document.execCommand("copy");
+		document.body.removeChild(ta);
+		return ok;
+	} catch {
+		return false;
+	}
+	return false;
+}
+/** Barajado Fisher-Yates determinista con semilla string (ideal para opciones que no deben moverse al re-renderizar). */
+function deterministicShuffle(items, seedStr) {
+	let seed = 0;
+	for (let i = 0; i < seedStr.length; i++) seed = seed * 31 + seedStr.charCodeAt(i) >>> 0;
+	const arr = [...items];
+	for (let i = arr.length - 1; i > 0; i--) {
+		seed = seed * 1664525 + 1013904223 >>> 0;
+		const j = seed % (i + 1);
+		[arr[i], arr[j]] = [arr[j], arr[i]];
+	}
+	return arr;
+}
+//#endregion
+//#region src/components/QuickFeedbackBank/QuickFeedbackBank.tsx
+var QUICK_FEEDBACK_STORAGE_KEY = "magrana_quick_feedback_bank_v1";
+var DEFAULT_QUICK_FEEDBACK_COMMENTS = [
+	"Excelente razonamiento y presentación.",
+	"Buen trabajo, aunque falta justificar mejor tu respuesta.",
+	"Respuesta incompleta: revisa los conceptos clave del tema.",
+	"Cuidado con la ortografía y la expresión escrita.",
+	"Revisa el enunciado: no responde exactamente a lo que se pide.",
+	"Buen intento; repasa el temario y consúltame las dudas en clase."
+];
+function loadCustomFeedbackComments() {
+	if (typeof window === "undefined") return [];
+	try {
+		const raw = window.localStorage.getItem(QUICK_FEEDBACK_STORAGE_KEY);
+		if (!raw) return [];
+		const parsed = JSON.parse(raw);
+		return Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string" && x.trim().length > 0) : [];
+	} catch {
+		return [];
+	}
+}
+function saveCustomFeedbackComments(list) {
+	if (typeof window === "undefined") return;
+	try {
+		window.localStorage.setItem(QUICK_FEEDBACK_STORAGE_KEY, JSON.stringify(list));
+	} catch {}
+}
+/**
+* Banco de comentarios rápidos reutilizables al corregir (Actimagen + Magrana Exámenes).
+* Incluye frases pedagógicas predefinidas y permite guardar/borrar frases propias en localStorage.
+*/
+function QuickFeedbackBank({ onPick, getCurrentText, compact = false }) {
+	const [customComments, setCustomComments] = useState(() => loadCustomFeedbackComments());
+	const [adding, setAdding] = useState(false);
+	const [draft, setDraft] = useState("");
+	useEffect(() => {
+		const sync = () => setCustomComments(loadCustomFeedbackComments());
+		window.addEventListener("storage", sync);
+		return () => window.removeEventListener("storage", sync);
+	}, []);
+	const handleSaveCustom = (textToSave) => {
+		const clean = (textToSave ?? draft).trim();
+		if (!clean) return;
+		if (!customComments.includes(clean) && !DEFAULT_QUICK_FEEDBACK_COMMENTS.includes(clean)) {
+			const next = [clean, ...customComments].slice(0, 20);
+			setCustomComments(next);
+			saveCustomFeedbackComments(next);
+		}
+		setDraft("");
+		setAdding(false);
+	};
+	const handleDeleteCustom = (comment) => {
+		const next = customComments.filter((c) => c !== comment);
+		setCustomComments(next);
+		saveCustomFeedbackComments(next);
+	};
+	const handleSaveCurrentTextarea = () => {
+		const current = getCurrentText?.().trim() || "";
+		if (current) handleSaveCustom(current);
+		else setAdding((v) => !v);
+	};
+	return /* @__PURE__ */ jsxs("div", {
+		style: { marginTop: compact ? 6 : 8 },
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				style: {
+					display: "flex",
+					alignItems: "center",
+					justifyContent: "space-between",
+					gap: 8,
+					marginBottom: 6,
+					flexWrap: "wrap"
+				},
+				children: [/* @__PURE__ */ jsx("span", {
+					style: {
+						fontSize: 11,
+						fontWeight: 700,
+						opacity: .78
+					},
+					children: "💬 Comentarios rápidos (1 clic):"
+				}), /* @__PURE__ */ jsx("button", {
+					type: "button",
+					onClick: handleSaveCurrentTextarea,
+					style: {
+						fontSize: 11,
+						fontWeight: 700,
+						padding: "3px 9px",
+						borderRadius: 999,
+						border: "1px solid rgba(168, 85, 247, 0.45)",
+						background: "rgba(168, 85, 247, 0.14)",
+						color: "inherit",
+						cursor: "pointer"
+					},
+					children: "+ Guardar comentario"
+				})]
+			}),
+			adding && /* @__PURE__ */ jsxs("div", {
+				style: {
+					display: "flex",
+					gap: 6,
+					marginBottom: 8
+				},
+				children: [/* @__PURE__ */ jsx("input", {
+					type: "text",
+					value: draft,
+					onChange: (e) => setDraft(e.target.value),
+					onKeyDown: (e) => {
+						if (e.key === "Enter") {
+							e.preventDefault();
+							handleSaveCustom();
+						}
+					},
+					placeholder: "Escribe una frase habitual para reutilizar...",
+					style: {
+						flex: 1,
+						fontSize: 12,
+						padding: "6px 10px",
+						borderRadius: 8,
+						border: "1px solid rgba(148, 163, 184, 0.4)",
+						background: "rgba(15, 23, 42, 0.06)",
+						color: "inherit"
+					}
+				}), /* @__PURE__ */ jsx("button", {
+					type: "button",
+					onClick: () => handleSaveCustom(),
+					style: {
+						fontSize: 12,
+						fontWeight: 700,
+						padding: "6px 12px",
+						borderRadius: 8,
+						border: "none",
+						background: "#7c3aed",
+						color: "#fff",
+						cursor: "pointer"
+					},
+					children: "Guardar"
+				})]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				style: {
+					display: "flex",
+					flexWrap: "wrap",
+					gap: 6
+				},
+				children: [customComments.map((c) => /* @__PURE__ */ jsxs("span", {
+					style: {
+						display: "inline-flex",
+						alignItems: "center",
+						gap: 4,
+						borderRadius: 999,
+						border: "1px solid rgba(168, 85, 247, 0.45)",
+						background: "rgba(168, 85, 247, 0.12)",
+						padding: "3px 8px",
+						fontSize: 11,
+						fontWeight: 600
+					},
+					children: [/* @__PURE__ */ jsxs("button", {
+						type: "button",
+						onClick: () => onPick(c),
+						style: {
+							background: "transparent",
+							border: "none",
+							color: "inherit",
+							cursor: "pointer",
+							padding: 0,
+							fontSize: 11,
+							fontWeight: 600,
+							textAlign: "left"
+						},
+						children: ["★ ", c]
+					}), /* @__PURE__ */ jsx("button", {
+						type: "button",
+						onClick: () => handleDeleteCustom(c),
+						title: "Eliminar comentario guardado",
+						style: {
+							background: "transparent",
+							border: "none",
+							color: "inherit",
+							opacity: .65,
+							cursor: "pointer",
+							padding: "0 2px",
+							fontSize: 12,
+							lineHeight: 1
+						},
+						children: "×"
+					})]
+				}, `custom-${c}`)), DEFAULT_QUICK_FEEDBACK_COMMENTS.map((c) => /* @__PURE__ */ jsxs("button", {
+					type: "button",
+					onClick: () => onPick(c),
+					style: {
+						borderRadius: 999,
+						border: "1px solid rgba(148, 163, 184, 0.35)",
+						background: "rgba(148, 163, 184, 0.12)",
+						color: "inherit",
+						padding: "3px 9px",
+						fontSize: 11,
+						fontWeight: 600,
+						cursor: "pointer",
+						textAlign: "left"
+					},
+					children: ["+ ", c]
+				}, c))]
+			})
+		]
+	});
+}
+//#endregion
+//#region src/i18n/types.ts
+var SUPPORTED_LOCALES = [
+	"es",
+	"ca",
+	"va",
+	"gl",
+	"eu"
+];
+var LOCALE_META = {
+	es: {
+		code: "es",
+		label: "Castellano",
+		shortLabel: "ES",
+		bcp47: "es-ES"
+	},
+	ca: {
+		code: "ca",
+		label: "Català",
+		shortLabel: "CA",
+		bcp47: "ca-ES"
+	},
+	va: {
+		code: "va",
+		label: "Valencià",
+		shortLabel: "VA",
+		bcp47: "ca-ES-valencia"
+	},
+	gl: {
+		code: "gl",
+		label: "Galego",
+		shortLabel: "GL",
+		bcp47: "gl-ES"
+	},
+	eu: {
+		code: "eu",
+		label: "Euskara",
+		shortLabel: "EU",
+		bcp47: "eu-ES"
+	}
+};
+var MAGRANA_LOCALE_STORAGE_KEY = "magrana_locale";
+var COMMON_MESSAGES = {
+	es: {
+		"common.save": "Guardar",
+		"common.saving": "Guardando...",
+		"common.cancel": "Cancelar",
+		"common.delete": "Eliminar",
+		"common.edit": "Editar",
+		"common.create": "Crear",
+		"common.add": "Añadir",
+		"common.close": "Cerrar",
+		"common.back": "Volver",
+		"common.next": "Siguiente",
+		"common.previous": "Anterior",
+		"common.confirm": "Confirmar",
+		"common.search": "Buscar",
+		"common.filter": "Filtrar",
+		"common.loading": "Cargando...",
+		"common.copy": "Copiar",
+		"common.copied": "Copiado",
+		"common.download": "Descargar",
+		"common.exportPdf": "Exportar PDF",
+		"common.exportExcel": "Exportar Excel",
+		"common.share": "Compartir",
+		"common.refresh": "Actualizar",
+		"common.yes": "Sí",
+		"common.no": "No",
+		"common.all": "Todos",
+		"common.none": "Ninguno",
+		"common.optional": "Opcional",
+		"common.required": "Obligatorio",
+		"common.settings": "Ajustes",
+		"common.profile": "Mi perfil",
+		"common.help": "Ayuda",
+		"common.language": "Idioma",
+		"common.logout": "Cerrar sesión",
+		"common.login": "Iniciar sesión",
+		"common.register": "Crear cuenta",
+		"common.open": "Abrir",
+		"common.view": "Ver",
+		"nav.portal": "Portal Magrana",
+		"nav.control": "Magrana Control",
+		"nav.actimagen": "Actimagen",
+		"nav.examenes": "Magrana Exámenes",
+		"nav.colab": "Magrana Colab",
+		"nav.escape": "Magrana Escape",
+		"nav.edukard": "Magrana Edukard",
+		"nav.dashboard": "Panel principal",
+		"nav.myClasses": "Mis clases",
+		"nav.grades": "Calificaciones",
+		"nav.attendance": "Asistencia",
+		"nav.rubrics": "Rúbricas",
+		"nav.calendar": "Calendario",
+		"nav.reports": "Informes",
+		"nav.students": "Alumnado",
+		"nav.teachers": "Profesorado",
+		"nav.admin": "Administración",
+		"nav.joinPin": "Entrar con PIN",
+		"edu.student": "Alumno/a",
+		"edu.students": "Alumnado",
+		"edu.teacher": "Docente",
+		"edu.teachers": "Profesorado",
+		"edu.class": "Clase",
+		"edu.classes": "Clases",
+		"edu.course": "Curso",
+		"edu.term": "Trimestre",
+		"edu.term1": "1º Trimestre",
+		"edu.term2": "2º Trimestre",
+		"edu.term3": "3º Trimestre",
+		"edu.global": "Global",
+		"edu.grade": "Nota",
+		"edu.average": "Media",
+		"edu.passed": "Aprobado",
+		"edu.failed": "Suspenso",
+		"edu.ra": "RA",
+		"edu.raFull": "Resultado de Aprendizaje",
+		"edu.ce": "CE",
+		"edu.ceFull": "Criterio de Evaluación",
+		"edu.competency": "Competencia Específica",
+		"edu.competencies": "Competencias Específicas",
+		"edu.rubric": "Rúbrica",
+		"edu.activity": "Actividad",
+		"edu.exam": "Examen",
+		"edu.recovery": "Recuperación",
+		"edu.pin": "PIN",
+		"edu.room": "Sala",
+		"auth.email": "Correo electrónico",
+		"auth.password": "Contraseña",
+		"auth.forgotPassword": "¿Has olvidado tu contraseña?",
+		"auth.signIn": "Entrar",
+		"auth.signUp": "Registrarse",
+		"auth.fullName": "Nombre y apellidos",
+		"auth.roleTeacher": "Soy docente",
+		"auth.roleStudent": "Soy alumno/a",
+		"auth.guestAccess": "Acceso con PIN",
+		"auth.enterPin": "Introduce el PIN de 6 dígitos",
+		"status.saved": "Guardado correctamente",
+		"status.errorGeneric": "Ha ocurrido un error inesperado",
+		"status.connectionError": "Error de conexión. Inténtalo de nuevo.",
+		"status.noResults": "No se han encontrado resultados",
+		"status.empty": "Sin datos todavía",
+		"status.active": "Activo",
+		"status.closed": "Cerrado",
+		"status.pending": "Pendiente",
+		"status.validated": "Validado",
+		"status.rejected": "Rechazado"
+	},
+	ca: {
+		"common.save": "Desar",
+		"common.saving": "Desant...",
+		"common.cancel": "Cancel·lar",
+		"common.delete": "Eliminar",
+		"common.edit": "Editar",
+		"common.create": "Crear",
+		"common.add": "Afegir",
+		"common.close": "Tancar",
+		"common.back": "Tornar",
+		"common.next": "Següent",
+		"common.previous": "Anterior",
+		"common.confirm": "Confirmar",
+		"common.search": "Cercar",
+		"common.filter": "Filtrar",
+		"common.loading": "Carregant...",
+		"common.copy": "Copiar",
+		"common.copied": "Copiat",
+		"common.download": "Descarregar",
+		"common.exportPdf": "Exportar PDF",
+		"common.exportExcel": "Exportar Excel",
+		"common.share": "Compartir",
+		"common.refresh": "Actualitzar",
+		"common.yes": "Sí",
+		"common.no": "No",
+		"common.all": "Tots",
+		"common.none": "Cap",
+		"common.optional": "Opcional",
+		"common.required": "Obligatori",
+		"common.settings": "Configuració",
+		"common.profile": "El meu perfil",
+		"common.help": "Ajuda",
+		"common.language": "Idioma",
+		"common.logout": "Tancar sessió",
+		"common.login": "Iniciar sessió",
+		"common.register": "Crear compte",
+		"common.open": "Obrir",
+		"common.view": "Veure",
+		"nav.portal": "Portal Magrana",
+		"nav.control": "Magrana Control",
+		"nav.actimagen": "Actimagen",
+		"nav.examenes": "Magrana Exàmens",
+		"nav.colab": "Magrana Colab",
+		"nav.escape": "Magrana Escape",
+		"nav.edukard": "Magrana Edukard",
+		"nav.dashboard": "Tauler principal",
+		"nav.myClasses": "Les meves classes",
+		"nav.grades": "Qualificacions",
+		"nav.attendance": "Assistència",
+		"nav.rubrics": "Rúbriques",
+		"nav.calendar": "Calendari",
+		"nav.reports": "Informes",
+		"nav.students": "Alumnat",
+		"nav.teachers": "Professorat",
+		"nav.admin": "Administració",
+		"nav.joinPin": "Entrar amb PIN",
+		"edu.student": "Alumne/a",
+		"edu.students": "Alumnat",
+		"edu.teacher": "Docent",
+		"edu.teachers": "Professorat",
+		"edu.class": "Classe",
+		"edu.classes": "Classes",
+		"edu.course": "Curs",
+		"edu.term": "Trimestre",
+		"edu.term1": "1r Trimestre",
+		"edu.term2": "2n Trimestre",
+		"edu.term3": "3r Trimestre",
+		"edu.global": "Global",
+		"edu.grade": "Nota",
+		"edu.average": "Mitjana",
+		"edu.passed": "Aprovat",
+		"edu.failed": "Suspès",
+		"edu.ra": "RA",
+		"edu.raFull": "Resultat d'Aprenentatge",
+		"edu.ce": "CA",
+		"edu.ceFull": "Criteri d'Avaluació",
+		"edu.competency": "Competència Específica",
+		"edu.competencies": "Competències Específiques",
+		"edu.rubric": "Rúbrica",
+		"edu.activity": "Activitat",
+		"edu.exam": "Examen",
+		"edu.recovery": "Recuperació",
+		"edu.pin": "PIN",
+		"edu.room": "Sala",
+		"auth.email": "Correu electrònic",
+		"auth.password": "Contrasenya",
+		"auth.forgotPassword": "Has oblidat la contrasenya?",
+		"auth.signIn": "Entrar",
+		"auth.signUp": "Registrar-se",
+		"auth.fullName": "Nom i cognoms",
+		"auth.roleTeacher": "Sóc docent",
+		"auth.roleStudent": "Sóc alumne/a",
+		"auth.guestAccess": "Accés amb PIN",
+		"auth.enterPin": "Introdueix el PIN de 6 dígits",
+		"status.saved": "Desat correctament",
+		"status.errorGeneric": "Hi ha hagut un error inesperat",
+		"status.connectionError": "Error de connexió. Torna-ho a provar.",
+		"status.noResults": "No s'han trobat resultats",
+		"status.empty": "Sense dades encara",
+		"status.active": "Actiu",
+		"status.closed": "Tancat",
+		"status.pending": "Pendent",
+		"status.validated": "Validat",
+		"status.rejected": "Rebutjat"
+	},
+	va: {
+		"common.save": "Guardar",
+		"common.saving": "Guardant...",
+		"common.search": "Buscar",
+		"common.view": "Vore",
+		"nav.myClasses": "Les meues classes",
+		"edu.failed": "Suspés",
+		"auth.roleTeacher": "Soc docent",
+		"auth.roleStudent": "Soc alumne/a",
+		"status.saved": "Guardat correctament",
+		"status.connectionError": "Error de connexió. Torna a intentar-ho."
+	},
+	gl: {
+		"common.save": "Gardar",
+		"common.saving": "Gardando...",
+		"common.cancel": "Cancelar",
+		"common.delete": "Eliminar",
+		"common.edit": "Editar",
+		"common.create": "Crear",
+		"common.add": "Engadir",
+		"common.close": "Pechar",
+		"common.back": "Volver",
+		"common.next": "Seguinte",
+		"common.previous": "Anterior",
+		"common.confirm": "Confirmar",
+		"common.search": "Buscar",
+		"common.filter": "Filtrar",
+		"common.loading": "Cargando...",
+		"common.copy": "Copiar",
+		"common.copied": "Copiado",
+		"common.download": "Descargar",
+		"common.exportPdf": "Exportar PDF",
+		"common.exportExcel": "Exportar Excel",
+		"common.share": "Compartir",
+		"common.refresh": "Actualizar",
+		"common.yes": "Si",
+		"common.no": "Non",
+		"common.all": "Todos",
+		"common.none": "Ningún",
+		"common.optional": "Opcional",
+		"common.required": "Obrigatorio",
+		"common.settings": "Axustes",
+		"common.profile": "O meu perfil",
+		"common.help": "Axuda",
+		"common.language": "Idioma",
+		"common.logout": "Pechar sesión",
+		"common.login": "Iniciar sesión",
+		"common.register": "Crear conta",
+		"common.open": "Abrir",
+		"common.view": "Ver",
+		"nav.portal": "Portal Magrana",
+		"nav.control": "Magrana Control",
+		"nav.actimagen": "Actimagen",
+		"nav.examenes": "Magrana Exames",
+		"nav.colab": "Magrana Colab",
+		"nav.escape": "Magrana Escape",
+		"nav.edukard": "Magrana Edukard",
+		"nav.dashboard": "Panel principal",
+		"nav.myClasses": "As miñas clases",
+		"nav.grades": "Cualificacións",
+		"nav.attendance": "Asistencia",
+		"nav.rubrics": "Rúbricas",
+		"nav.calendar": "Calendario",
+		"nav.reports": "Informes",
+		"nav.students": "Alumnado",
+		"nav.teachers": "Profesorado",
+		"nav.admin": "Administración",
+		"nav.joinPin": "Entrar con PIN",
+		"edu.student": "Alumno/a",
+		"edu.students": "Alumnado",
+		"edu.teacher": "Docente",
+		"edu.teachers": "Profesorado",
+		"edu.class": "Clase",
+		"edu.classes": "Clases",
+		"edu.course": "Curso",
+		"edu.term": "Trimestre",
+		"edu.term1": "1º Trimestre",
+		"edu.term2": "2º Trimestre",
+		"edu.term3": "3º Trimestre",
+		"edu.global": "Global",
+		"edu.grade": "Nota",
+		"edu.average": "Media",
+		"edu.passed": "Aprobado",
+		"edu.failed": "Suspenso",
+		"edu.ra": "RA",
+		"edu.raFull": "Resultado de Aprendizaxe",
+		"edu.ce": "CA",
+		"edu.ceFull": "Criterio de Avaliación",
+		"edu.competency": "Competencia Específica",
+		"edu.competencies": "Competencias Específicas",
+		"edu.rubric": "Rúbrica",
+		"edu.activity": "Actividade",
+		"edu.exam": "Exame",
+		"edu.recovery": "Recuperación",
+		"edu.pin": "PIN",
+		"edu.room": "Sala",
+		"auth.email": "Correo electrónico",
+		"auth.password": "Contrasinal",
+		"auth.forgotPassword": "Esqueciches o contrasinal?",
+		"auth.signIn": "Entrar",
+		"auth.signUp": "Rexistrarse",
+		"auth.fullName": "Nome e apelidos",
+		"auth.roleTeacher": "Son docente",
+		"auth.roleStudent": "Son alumno/a",
+		"auth.guestAccess": "Acceso con PIN",
+		"auth.enterPin": "Introduce o PIN de 6 díxitos",
+		"status.saved": "Gardado correctamente",
+		"status.errorGeneric": "Produciuse un erro inesperado",
+		"status.connectionError": "Erro de conexión. Téntao de novo.",
+		"status.noResults": "Non se atoparon resultados",
+		"status.empty": "Aínda sen datos",
+		"status.active": "Activo",
+		"status.closed": "Pechado",
+		"status.pending": "Pendente",
+		"status.validated": "Validado",
+		"status.rejected": "Rexeitado"
+	},
+	eu: {
+		"common.save": "Gorde",
+		"common.saving": "Gordetzen...",
+		"common.cancel": "Utzi",
+		"common.delete": "Ezabatu",
+		"common.edit": "Editatu",
+		"common.create": "Sortu",
+		"common.add": "Gehitu",
+		"common.close": "Itxi",
+		"common.back": "Itzuli",
+		"common.next": "Hurrengoa",
+		"common.previous": "Aurrekoa",
+		"common.confirm": "Berretsi",
+		"common.search": "Bilatu",
+		"common.filter": "Iragazi",
+		"common.loading": "Kargatzen...",
+		"common.copy": "Kopiatu",
+		"common.copied": "Kopiatuta",
+		"common.download": "Deskargatu",
+		"common.exportPdf": "Esportatu PDF",
+		"common.exportExcel": "Esportatu Excel",
+		"common.share": "Partekatu",
+		"common.refresh": "Eguneratu",
+		"common.yes": "Bai",
+		"common.no": "Ez",
+		"common.all": "Guztiak",
+		"common.none": "Bat ere ez",
+		"common.optional": "Aukerakoa",
+		"common.required": "Derrigorrezkoa",
+		"common.settings": "Ezarpenak",
+		"common.profile": "Nire profila",
+		"common.help": "Laguntza",
+		"common.language": "Hizkuntza",
+		"common.logout": "Saioa itxi",
+		"common.login": "Saioa hasi",
+		"common.register": "Kontua sortu",
+		"common.open": "Ireki",
+		"common.view": "Ikusi",
+		"nav.portal": "Magrana Ataria",
+		"nav.control": "Magrana Control",
+		"nav.actimagen": "Actimagen",
+		"nav.examenes": "Magrana Azterketak",
+		"nav.colab": "Magrana Colab",
+		"nav.escape": "Magrana Escape",
+		"nav.edukard": "Magrana Edukard",
+		"nav.dashboard": "Hasierako panela",
+		"nav.myClasses": "Nire gelak",
+		"nav.grades": "Kalifikazioak",
+		"nav.attendance": "Asistentzia",
+		"nav.rubrics": "Errubrikak",
+		"nav.calendar": "Egutegia",
+		"nav.reports": "Txostenak",
+		"nav.students": "Ikasleak",
+		"nav.teachers": "Irakasleak",
+		"nav.admin": "Administrazioa",
+		"nav.joinPin": "Sartu PINarekin",
+		"edu.student": "Ikaslea",
+		"edu.students": "Ikasleak",
+		"edu.teacher": "Irakaslea",
+		"edu.teachers": "Irakasleak",
+		"edu.class": "Gela",
+		"edu.classes": "Gelak",
+		"edu.course": "Ikasturtea",
+		"edu.term": "Hiruhilekoa",
+		"edu.term1": "1. Hiruhilekoa",
+		"edu.term2": "2. Hiruhilekoa",
+		"edu.term3": "3. Hiruhilekoa",
+		"edu.global": "Orokorra",
+		"edu.grade": "Nota",
+		"edu.average": "Batez bestekoa",
+		"edu.passed": "Gaindituta",
+		"edu.failed": "Ez gaindituta",
+		"edu.ra": "IE",
+		"edu.raFull": "Ikaskuntza-emaitza",
+		"edu.ce": "EI",
+		"edu.ceFull": "Ebaluazio-irizpidea",
+		"edu.competency": "Konpetentzia Espezifikoa",
+		"edu.competencies": "Konpetentzia Espezifikoak",
+		"edu.rubric": "Errubrika",
+		"edu.activity": "Jarduera",
+		"edu.exam": "Azterketa",
+		"edu.recovery": "Berreskurapena",
+		"edu.pin": "PINa",
+		"edu.room": "Gela",
+		"auth.email": "Posta elektronikoa",
+		"auth.password": "Pasahitza",
+		"auth.forgotPassword": "Pasahitza ahaztu duzu?",
+		"auth.signIn": "Sartu",
+		"auth.signUp": "Erregistratu",
+		"auth.fullName": "Izen-abizenak",
+		"auth.roleTeacher": "Irakaslea naiz",
+		"auth.roleStudent": "Ikaslea naiz",
+		"auth.guestAccess": "PIN bidezko sarbidea",
+		"auth.enterPin": "Sartu 6 digituko PINa",
+		"status.saved": "Ondo gorde da",
+		"status.errorGeneric": "Ustekabeko errorea gertatu da",
+		"status.connectionError": "Konexio-errorea. Saiatu berriro.",
+		"status.noResults": "Ez da emaitzarik aurkitu",
+		"status.empty": "Oraindik daturik ez",
+		"status.active": "Aktibo",
+		"status.closed": "Itxita",
+		"status.pending": "Zain",
+		"status.validated": "Balioztatuta",
+		"status.rejected": "Baztertuta"
+	}
+};
+//#endregion
+//#region src/i18n/i18nCore.ts
+function normalizeLocale(raw) {
+	if (!raw) return null;
+	const clean = String(raw).trim().toLowerCase().replace(/_/g, "-");
+	if (!clean) return null;
+	if (clean === "va" || clean === "val" || clean.includes("valencia")) return "va";
+	if (clean === "ca" || clean.startsWith("ca-")) return "ca";
+	if (clean === "gl" || clean.startsWith("gl-")) return "gl";
+	if (clean === "eu" || clean.startsWith("eu-")) return "eu";
+	if (clean === "es" || clean.startsWith("es-")) return "es";
+	return null;
+}
+function detectInitialLocale(options) {
+	const search = options?.urlSearch !== void 0 ? options.urlSearch : typeof window !== "undefined" ? window.location.search : "";
+	if (search) try {
+		const fromUrl = normalizeLocale(new URLSearchParams(search).get("lang"));
+		if (fromUrl) return fromUrl;
+	} catch {}
+	const storage = options?.storage !== void 0 ? options.storage : typeof window !== "undefined" ? window.localStorage : null;
+	if (storage) try {
+		const fromStorage = normalizeLocale(storage.getItem(MAGRANA_LOCALE_STORAGE_KEY));
+		if (fromStorage) return fromStorage;
+	} catch {}
+	const fromUser = normalizeLocale(options?.userLocale);
+	if (fromUser) return fromUser;
+	const fromNav = normalizeLocale(options?.navigatorLang !== void 0 ? options.navigatorLang : typeof navigator !== "undefined" ? navigator.language : null);
+	if (fromNav) return fromNav;
+	return "es";
+}
+function interpolateMessage(template, params) {
+	if (!params) return template;
+	return template.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_, key) => {
+		const val = params[key];
+		return val !== void 0 && val !== null ? String(val) : "";
+	});
+}
+function resolveMessage(locale, key, dicts, params, fallbackText) {
+	const chain = locale === "va" ? [
+		"va",
+		"ca",
+		"es"
+	] : locale === "es" ? ["es"] : [locale, "es"];
+	for (const lang of chain) for (let i = dicts.length - 1; i >= 0; i--) {
+		const val = dicts[i]?.[lang]?.[key];
+		if (val !== void 0) return interpolateMessage(val, params);
+	}
+	return interpolateMessage(fallbackText ?? key, params);
+}
+function appendLangToUrl(url, locale) {
+	if (!url || !url.trim()) return url;
+	try {
+		const isAbsolute = /^https?:\/\//i.test(url);
+		const parsed = new URL(url, "https://magranaedu.com");
+		parsed.searchParams.set("lang", locale);
+		if (isAbsolute) return parsed.toString();
+		return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+	} catch {
+		return `${url}${url.includes("?") ? "&" : "?"}lang=${encodeURIComponent(locale)}`;
+	}
+}
+function formatLocalizedDate(date, locale, options) {
+	const d = date instanceof Date ? date : new Date(date);
+	if (Number.isNaN(d.getTime())) return String(date);
+	const bcp47 = LOCALE_META[locale]?.bcp47 || "es-ES";
+	try {
+		return new Intl.DateTimeFormat(bcp47, options).format(d);
+	} catch {
+		return new Intl.DateTimeFormat(locale === "va" ? "ca-ES" : "es-ES", options).format(d);
+	}
+}
+//#endregion
+//#region src/i18n/MagranaI18nProvider.tsx
+var defaultT = (key, params, fallbackText) => resolveMessage("es", key, [COMMON_MESSAGES], params, fallbackText);
+var MagranaI18nContext = createContext({
+	locale: "es",
+	setLocale: () => {},
+	t: defaultT,
+	formatDate: (date, options) => formatLocalizedDate(date, "es", options),
+	withLang: (url) => appendLangToUrl(url, "es")
+});
+var MagranaI18nProvider = ({ children, appMessages, userLocale, initialLocale, onLocaleChange }) => {
+	const [locale, setLocaleState] = useState(() => initialLocale || "es");
+	useEffect(() => {
+		if (initialLocale) return;
+		const detected = detectInitialLocale({ userLocale });
+		setLocaleState(detected);
+		try {
+			window.localStorage.setItem(MAGRANA_LOCALE_STORAGE_KEY, detected);
+		} catch {}
+	}, [initialLocale, userLocale]);
+	useEffect(() => {
+		if (typeof document !== "undefined") document.documentElement.lang = LOCALE_META[locale]?.bcp47 || "es-ES";
+	}, [locale]);
+	useEffect(() => {
+		if (typeof window === "undefined") return;
+		const onStorage = (e) => {
+			if (e.key !== "magrana_locale") return;
+			const next = normalizeLocale(e.newValue);
+			if (next) setLocaleState(next);
+		};
+		window.addEventListener("storage", onStorage);
+		return () => window.removeEventListener("storage", onStorage);
+	}, []);
+	const setLocale = useCallback((next) => {
+		setLocaleState(next);
+		try {
+			if (typeof window !== "undefined") window.localStorage.setItem(MAGRANA_LOCALE_STORAGE_KEY, next);
+		} catch {}
+		onLocaleChange?.(next);
+	}, [onLocaleChange]);
+	const dicts = useMemo(() => appMessages ? [COMMON_MESSAGES, appMessages] : [COMMON_MESSAGES], [appMessages]);
+	const t = useCallback((key, params, fallbackText) => resolveMessage(locale, key, dicts, params, fallbackText), [locale, dicts]);
+	const formatDate = useCallback((date, options) => formatLocalizedDate(date, locale, options), [locale]);
+	const withLang = useCallback((url) => appendLangToUrl(url, locale), [locale]);
+	const value = useMemo(() => ({
+		locale,
+		setLocale,
+		t,
+		formatDate,
+		withLang
+	}), [
+		locale,
+		setLocale,
+		t,
+		formatDate,
+		withLang
+	]);
+	return /* @__PURE__ */ jsx(MagranaI18nContext.Provider, {
+		value,
+		children
+	});
+};
+function useMagranaI18n() {
+	return useContext(MagranaI18nContext);
+}
+//#endregion
+//#region src/i18n/LanguageSelector.tsx
+var LanguageSelector = ({ compact = false, align = "right", className = "" }) => {
+	const { locale, setLocale, t } = useMagranaI18n();
+	const [open, setOpen] = useState(false);
+	const rootRef = useRef(null);
+	useEffect(() => {
+		if (!open) return;
+		const onDocClick = (e) => {
+			if (rootRef.current && !rootRef.current.contains(e.target)) setOpen(false);
+		};
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") setOpen(false);
+		};
+		document.addEventListener("mousedown", onDocClick);
+		document.addEventListener("keydown", onKeyDown);
+		return () => {
+			document.removeEventListener("mousedown", onDocClick);
+			document.removeEventListener("keydown", onKeyDown);
+		};
+	}, [open]);
+	const current = LOCALE_META[locale] || LOCALE_META.es;
+	const handleSelect = (next) => {
+		setLocale(next);
+		setOpen(false);
+	};
+	return /* @__PURE__ */ jsxs("div", {
+		ref: rootRef,
+		className,
+		style: {
+			position: "relative",
+			display: "inline-block"
+		},
+		children: [/* @__PURE__ */ jsxs("button", {
+			type: "button",
+			onClick: () => setOpen((v) => !v),
+			"aria-label": t("common.language"),
+			"aria-expanded": open,
+			"aria-haspopup": "listbox",
+			style: {
+				display: "inline-flex",
+				alignItems: "center",
+				gap: "6px",
+				padding: compact ? "6px 10px" : "7px 12px",
+				borderRadius: "9999px",
+				border: "1px solid rgba(148, 163, 184, 0.35)",
+				background: "rgba(15, 23, 42, 0.04)",
+				color: "inherit",
+				fontSize: "12px",
+				fontWeight: 700,
+				lineHeight: 1,
+				cursor: "pointer",
+				whiteSpace: "nowrap"
+			},
+			children: [
+				/* @__PURE__ */ jsxs("svg", {
+					width: "14",
+					height: "14",
+					viewBox: "0 0 24 24",
+					fill: "none",
+					stroke: "currentColor",
+					strokeWidth: "2",
+					strokeLinecap: "round",
+					strokeLinejoin: "round",
+					"aria-hidden": "true",
+					children: [
+						/* @__PURE__ */ jsx("circle", {
+							cx: "12",
+							cy: "12",
+							r: "10"
+						}),
+						/* @__PURE__ */ jsx("path", { d: "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" }),
+						/* @__PURE__ */ jsx("path", { d: "M2 12h20" })
+					]
+				}),
+				/* @__PURE__ */ jsx("span", { children: compact ? current.shortLabel : current.label }),
+				/* @__PURE__ */ jsx("svg", {
+					width: "12",
+					height: "12",
+					viewBox: "0 0 24 24",
+					fill: "none",
+					stroke: "currentColor",
+					strokeWidth: "2.5",
+					strokeLinecap: "round",
+					strokeLinejoin: "round",
+					"aria-hidden": "true",
+					style: {
+						transform: open ? "rotate(180deg)" : "rotate(0deg)",
+						transition: "transform 150ms ease"
+					},
+					children: /* @__PURE__ */ jsx("path", { d: "m6 9 6 6 6-6" })
+				})
+			]
+		}), open && /* @__PURE__ */ jsx("div", {
+			role: "listbox",
+			"aria-label": t("common.language"),
+			style: {
+				position: "absolute",
+				top: "calc(100% + 6px)",
+				...align === "right" ? { right: 0 } : { left: 0 },
+				minWidth: "154px",
+				padding: "5px",
+				borderRadius: "14px",
+				background: "#0f172a",
+				color: "#f8fafc",
+				border: "1px solid rgba(148, 163, 184, 0.22)",
+				boxShadow: "0 14px 32px rgba(15, 23, 42, 0.35)",
+				zIndex: 90
+			},
+			children: SUPPORTED_LOCALES.map((code) => {
+				const meta = LOCALE_META[code];
+				const active = code === locale;
+				return /* @__PURE__ */ jsxs("button", {
+					type: "button",
+					role: "option",
+					"aria-selected": active,
+					onClick: () => handleSelect(code),
+					style: {
+						width: "100%",
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "space-between",
+						gap: "10px",
+						padding: "8px 10px",
+						borderRadius: "10px",
+						border: "none",
+						background: active ? "rgba(225, 29, 72, 0.22)" : "transparent",
+						color: active ? "#fda4af" : "#e2e8f0",
+						fontSize: "12.5px",
+						fontWeight: active ? 700 : 500,
+						cursor: "pointer",
+						textAlign: "left"
+					},
+					children: [/* @__PURE__ */ jsx("span", { children: meta.label }), /* @__PURE__ */ jsx("span", {
+						style: {
+							fontSize: "10px",
+							fontWeight: 800,
+							opacity: active ? 1 : .55,
+							letterSpacing: "0.04em"
+						},
+						children: meta.shortLabel
+					})]
+				}, code);
+			})
+		})]
+	});
+};
+//#endregion
+export { AppSettingsModal, AutoUpdateNotifier, Badge, Button, COMMON_MESSAGES, Card, ConfirmDialog, CountdownBadge, DEFAULT_QUICK_FEEDBACK_COMMENTS, DragDropActivity, DragDropEditor, DragDropPlayer, DraggableItem, DrawOnImagePlayer, DroppableZone, EcosystemSwitcher, EmptyState, HeatmapActivity, HeatmapEditor, HeatmapPlayer, IMPLICIT_TOPIC_PREFIX, LOCALE_META, LanguageSelector, MAGRANA_LOCALE_STORAGE_KEY, MagranaErrorBoundary, MagranaI18nProvider, PinAndWritePlayer, PinDisplay, ProfileView, QUICK_FEEDBACK_STORAGE_KEY, QuickFeedbackBank, QuizOptionButton, QuizOptionsGrid, SUPPORTED_LOCALES, SidebarProfileButton, WrittenAnswerInput, appendLangToUrl, buildQrCodeUrl, calculateGamifiedScore, calculateWeightedScore, copyToClipboard, decodeJwtPayload, detectInitialLocale, deterministicShuffle, enqueueOfflineSubmission, evaluateDragDropPinsAnswer, evaluateFillBlanksAnswer, evaluateMatchingAnswer, evaluateMultipleChoice, flushOfflineSubmissions, formatFillBlanksForDisplay, formatLocalizedDate, formatShortEsDate, formatTimeMMSS, generateJoinCode, getActivityUnitShares, getErrorMessage, getPendingOfflineSubmissions, getYouTubeEmbedUrl, interpolateMessage, isBlankAnswerCorrect, isPinCorrect, isPointInHeatmapZones, isYouTubeUrl, lazyRetry, normalizeCompareText, normalizeLocale, normalizeOptions, normalizeSearchText, parseFillBlanksTemplate, parseLtiUser, persistMagranaContext, removeOfflineSubmission, resolveActivityTermId, resolveImageUrl, resolveMagranaContext, resolveMessage, resolveTermTopicWeights, resolveTopicActivityWeights, safeAsync, shuffleArray, stripAccents, useCountdown, useMagranaI18n };
 
 //# sourceMappingURL=index.js.map

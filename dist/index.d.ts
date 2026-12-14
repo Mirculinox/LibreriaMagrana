@@ -2,6 +2,8 @@ import { ComponentType } from 'react';
 import { default as default_2 } from 'react';
 import { JSX } from 'react';
 
+export declare function appendLangToUrl(url: string, locale: MagranaLocale): string;
+
 export declare interface AppSettingsExtraItem {
     /** Titulo de la fila extra */
     label: string;
@@ -137,6 +139,8 @@ declare interface CardProps extends default_2.HTMLAttributes<HTMLDivElement> {
     children: default_2.ReactNode;
 }
 
+export declare const COMMON_MESSAGES: LocaleDictionaries;
+
 export declare const ConfirmDialog: default_2.FC<ConfirmDialogProps>;
 
 export declare interface ConfirmDialogProps {
@@ -151,6 +155,9 @@ export declare interface ConfirmDialogProps {
     onCancel: () => void;
 }
 
+/** Copia texto al portapapeles con fallback seguro para navegadores/iframes restringidos. */
+export declare function copyToClipboard(text: string): Promise<boolean>;
+
 export declare const CountdownBadge: default_2.FC<CountdownBadgeProps>;
 
 export declare interface CountdownBadgeProps {
@@ -164,6 +171,8 @@ export declare interface CountdownBadgeProps {
  */
 export declare function decodeJwtPayload<T = Record<string, unknown>>(token: string): T | null;
 
+export declare const DEFAULT_QUICK_FEEDBACK_COMMENTS: string[];
+
 export declare interface Definition {
     id: string | number;
     number: number;
@@ -171,6 +180,16 @@ export declare interface Definition {
     /** Número de visualización tras el shuffle */
     display_number?: number;
 }
+
+export declare function detectInitialLocale(options?: {
+    urlSearch?: string;
+    storage?: Pick<Storage, 'getItem'> | null;
+    userLocale?: string | null;
+    navigatorLang?: string | null;
+}): MagranaLocale;
+
+/** Barajado Fisher-Yates determinista con semilla string (ideal para opciones que no deben moverse al re-renderizar). */
+export declare function deterministicShuffle<T>(items: readonly T[], seedStr: string): T[];
 
 /**
  * Actividad de Arrastrar y Soltar.
@@ -406,10 +425,18 @@ export declare function flushOfflineSubmissions<TPayload>(namespace: string, del
 
 export declare function formatFillBlanksForDisplay(template: string): string;
 
+export declare function formatLocalizedDate(date: Date | string | number, locale: MagranaLocale, options?: Intl.DateTimeFormatOptions): string;
+
+/** Formatea una fecha ISO YYYY-MM-DD a DD/MM/YYYY. */
+export declare function formatShortEsDate(iso: string | null | undefined): string;
+
 /**
  * Formatea segundos en formato MM:SS.
  */
 export declare function formatTimeMMSS(totalSeconds: number): string;
+
+/** Genera un código alfanumérico corto (por defecto 6 caracteres) sin caracteres ambiguos (0/O/1/I). */
+export declare function generateJoinCode(length?: number): string;
 
 /**
  * Reparto orientativo de una actividad entre los RAs / Competencias que trabaja (suma 1).
@@ -511,6 +538,8 @@ export declare interface HeatmapZone {
  */
 export declare const IMPLICIT_TOPIC_PREFIX = "__sin_tema__";
 
+export declare function interpolateMessage(template: string, params?: Record<string, string | number>): string;
+
 export declare function isBlankAnswerCorrect(studentVal: string, expectedSpec: string): boolean;
 
 /**
@@ -532,6 +561,17 @@ export declare function isPointInHeatmapZones(x: number, y: number, zones: Heatm
  */
 export declare function isYouTubeUrl(url?: string | null): boolean;
 
+export declare const LanguageSelector: default_2.FC<LanguageSelectorProps>;
+
+export declare interface LanguageSelectorProps {
+    /** Mostrar solo el código corto (ES, CA...) en el botón disparador */
+    compact?: boolean;
+    /** Alineación del desplegable */
+    align?: 'left' | 'right';
+    /** Clase CSS adicional para el contenedor */
+    className?: string;
+}
+
 /**
  * Wrapper sobre React.lazy que recarga la página una sola vez (con protección anti-bucles)
  * cuando falla la descarga de un chunk tras un nuevo despliegue.
@@ -539,6 +579,10 @@ export declare function isYouTubeUrl(url?: string | null): boolean;
 export declare function lazyRetry<T extends ComponentType<any>>(componentImport: () => Promise<{
     default: T;
 }>, storageKey?: string): default_2.LazyExoticComponent<T>;
+
+export declare const LOCALE_META: Record<MagranaLocale, MagranaLocaleMeta>;
+
+export declare type LocaleDictionaries = Partial<Record<MagranaLocale, TranslationDictionary>>;
 
 export declare interface LtiUserPayload {
     email?: string;
@@ -550,6 +594,8 @@ export declare interface LtiUserPayload {
     class_id?: string;
     [key: string]: unknown;
 }
+
+export declare const MAGRANA_LOCALE_STORAGE_KEY = "magrana_locale";
 
 export declare class MagranaErrorBoundary extends default_2.Component<MagranaErrorBoundaryProps, MagranaErrorBoundaryState> {
     constructor(props: MagranaErrorBoundaryProps);
@@ -571,6 +617,28 @@ declare interface MagranaErrorBoundaryState {
     errorMessage: string;
 }
 
+export declare interface MagranaI18nContextValue {
+    locale: MagranaLocale;
+    setLocale: (next: MagranaLocale) => void;
+    t: (key: string, params?: Record<string, string | number>, fallbackText?: string) => string;
+    formatDate: (date: Date | string | number, options?: Intl.DateTimeFormatOptions) => string;
+    withLang: (url: string) => string;
+}
+
+export declare const MagranaI18nProvider: default_2.FC<MagranaI18nProviderProps>;
+
+export declare interface MagranaI18nProviderProps {
+    children: default_2.ReactNode;
+    /** Diccionario específico de la aplicación (se combina con el diccionario común) */
+    appMessages?: LocaleDictionaries;
+    /** Idioma guardado en el perfil del usuario (p. ej. user.user_metadata.locale) */
+    userLocale?: string | null;
+    /** Idioma inicial forzado (útil en SSR o tests) */
+    initialLocale?: MagranaLocale;
+    /** Callback al cambiar el idioma (p. ej. para persistir en Supabase Auth) */
+    onLocaleChange?: (locale: MagranaLocale) => void;
+}
+
 export declare interface MagranaIntegrationContext {
     guestName?: string;
     guestSurname?: string;
@@ -579,6 +647,15 @@ export declare interface MagranaIntegrationContext {
     magranaClassId?: string;
     magranaUid?: string;
     studentEmail?: string;
+}
+
+export declare type MagranaLocale = 'es' | 'ca' | 'va' | 'gl' | 'eu';
+
+export declare interface MagranaLocaleMeta {
+    code: MagranaLocale;
+    label: string;
+    shortLabel: string;
+    bcp47: string;
 }
 
 /**
@@ -593,10 +670,15 @@ export declare interface MatchingPair {
 
 export declare function normalizeCompareText(val: string): string;
 
+export declare function normalizeLocale(raw?: string | null): MagranaLocale | null;
+
 /**
  * Normaliza opciones de pregunta tipo test desde array, JSON string o lista separada por comas.
  */
 export declare function normalizeOptions(rawOptions: unknown): string[];
+
+/** Normaliza texto para búsquedas y comparaciones insensibles a tildes/mayúsculas/espacios extra. */
+export declare function normalizeSearchText(text?: string | null): string;
 
 /**
  * offlineQueue.ts
@@ -678,6 +760,20 @@ export declare interface ProfileViewProps {
     children?: default_2.ReactNode;
 }
 
+export declare const QUICK_FEEDBACK_STORAGE_KEY = "magrana_quick_feedback_bank_v1";
+
+/**
+ * Banco de comentarios rápidos reutilizables al corregir (Actimagen + Magrana Exámenes).
+ * Incluye frases pedagógicas predefinidas y permite guardar/borrar frases propias en localStorage.
+ */
+export declare function QuickFeedbackBank({ onPick, getCurrentText, compact }: QuickFeedbackBankProps): default_2.JSX.Element;
+
+export declare interface QuickFeedbackBankProps {
+    onPick: (comment: string) => void;
+    getCurrentText?: () => string;
+    compact?: boolean;
+}
+
 export declare const QuizOptionButton: default_2.FC<QuizOptionButtonProps>;
 
 export declare interface QuizOptionButtonProps {
@@ -718,6 +814,8 @@ export declare function resolveImageUrl(imageUrl: string | null | undefined, bas
  * Resuelve las variables de contexto de Magrana desde URLSearchParams y sessionStorage/localStorage.
  */
 export declare function resolveMagranaContext(search?: string | URLSearchParams, scopeKey?: string): MagranaIntegrationContext;
+
+export declare function resolveMessage(locale: MagranaLocale, key: string, dicts: LocaleDictionaries[], params?: Record<string, string | number>, fallbackText?: string): string;
 
 /**
  * Calcula los pesos efectivos de los temas dentro de un mismo trimestre (normalizados a 100%).
@@ -823,6 +921,17 @@ export declare interface SidebarProfileButtonProps {
     onClick?: () => void;
 }
 
+/**
+ * Utilidades puras compartidas por todo el ecosistema Magrana Edu
+ * (normalización de texto, códigos de sala/PIN, fechas cortas ES, portapapeles y barajado determinista).
+ */
+/** Elimina diacríticos/tildes preservando el resto del texto. */
+export declare function stripAccents(text: string): string;
+
+export declare const SUPPORTED_LOCALES: MagranaLocale[];
+
+export declare type TranslationDictionary = Record<string, string>;
+
 export declare function useCountdown({ initialSeconds, autoStart, onExpire, }: UseCountdownOptions): {
     secondsLeft: number | null;
     isRunning: boolean;
@@ -836,6 +945,8 @@ export declare interface UseCountdownOptions {
     autoStart?: boolean;
     onExpire?: () => void;
 }
+
+export declare function useMagranaI18n(): MagranaI18nContextValue;
 
 export declare const WrittenAnswerInput: default_2.FC<WrittenAnswerInputProps>;
 

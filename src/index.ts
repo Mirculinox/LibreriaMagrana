@@ -148,3 +148,29 @@ export {
   DEFAULT_QUICK_FEEDBACK_COMMENTS,
 } from './components/QuickFeedbackBank/QuickFeedbackBank';
 export type { QuickFeedbackBankProps } from './components/QuickFeedbackBank/QuickFeedbackBank';
+
+// ─── Internacionalización Compartida (es, ca, va, gl, eu) ────────────────────
+export {
+  SUPPORTED_LOCALES,
+  LOCALE_META,
+  MAGRANA_LOCALE_STORAGE_KEY,
+  COMMON_MESSAGES,
+  normalizeLocale,
+  detectInitialLocale,
+  interpolateMessage,
+  resolveMessage,
+  appendLangToUrl,
+  formatLocalizedDate,
+  MagranaI18nProvider,
+  useMagranaI18n,
+  LanguageSelector,
+} from './i18n';
+export type {
+  MagranaLocale,
+  MagranaLocaleMeta,
+  TranslationDictionary,
+  LocaleDictionaries,
+  MagranaI18nContextValue,
+  MagranaI18nProviderProps,
+  LanguageSelectorProps,
+} from './i18n';
