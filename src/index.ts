@@ -73,6 +73,8 @@ export {
 
 export { useCountdown } from './utils/useCountdown';
 export type { UseCountdownOptions } from './utils/useCountdown';
+export { useBlockCopyPaste } from './utils/useBlockCopyPaste';
+export type { BlockCopyPasteOptions } from './utils/useBlockCopyPaste';
 
 // ─── Motor Compartido de Preguntas Visuales e Interactivas (Actimagen + Exámenes) ──
 export {

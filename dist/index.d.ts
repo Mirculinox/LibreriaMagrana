@@ -81,6 +81,15 @@ declare interface BadgeProps extends default_2.HTMLAttributes<HTMLSpanElement> {
     children: default_2.ReactNode;
 }
 
+export declare interface BlockCopyPasteOptions {
+    /** Whether copy/paste blocking is active (e.g. false for teachers or review mode). */
+    enabled?: boolean;
+    /** Allow pasting inside `<input type="url">` fields (e.g. evidence links). Default: false. */
+    allowPasteInUrlInputs?: boolean;
+    /** Apply `user-select: none` to `document.body` while active. Default: true. */
+    disableUserSelect?: boolean;
+}
+
 /**
  * Genera la URL de un código QR para compartir enlaces de salas/actividades.
  */
@@ -982,6 +991,12 @@ export declare function stripAccents(text: string): string;
 export declare const SUPPORTED_LOCALES: MagranaLocale[];
 
 export declare type TranslationDictionary = Record<string, string>;
+
+/**
+ * Blocks copy, cut, paste (keyboard, context menu, mobile keyboard `beforeinput`, and external drag-drop)
+ * on student activity screens so students must read and write answers themselves.
+ */
+export declare function useBlockCopyPaste(enabledOrOptions?: boolean | BlockCopyPasteOptions): string | null;
 
 export declare function useCountdown({ initialSeconds, autoStart, onExpire, }: UseCountdownOptions): {
     secondsLeft: number | null;

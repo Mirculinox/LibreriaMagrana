@@ -7261,6 +7261,1104 @@ function useCountdown({ initialSeconds, autoStart = true, onExpire }) {
 	};
 }
 //#endregion
+//#region src/i18n/types.ts
+var SUPPORTED_LOCALES = [
+	"es",
+	"ca",
+	"va",
+	"gl",
+	"eu"
+];
+var LOCALE_META = {
+	es: {
+		code: "es",
+		label: "Castellano",
+		shortLabel: "ES",
+		bcp47: "es-ES"
+	},
+	ca: {
+		code: "ca",
+		label: "Català",
+		shortLabel: "CA",
+		bcp47: "ca-ES"
+	},
+	va: {
+		code: "va",
+		label: "Valencià",
+		shortLabel: "VA",
+		bcp47: "ca-ES-valencia"
+	},
+	gl: {
+		code: "gl",
+		label: "Galego",
+		shortLabel: "GL",
+		bcp47: "gl-ES"
+	},
+	eu: {
+		code: "eu",
+		label: "Euskara",
+		shortLabel: "EU",
+		bcp47: "eu-ES"
+	}
+};
+var MAGRANA_LOCALE_STORAGE_KEY = "magrana_locale";
+var COMMON_MESSAGES = {
+	es: {
+		"common.save": "Guardar",
+		"common.saving": "Guardando...",
+		"common.cancel": "Cancelar",
+		"common.delete": "Eliminar",
+		"common.edit": "Editar",
+		"common.create": "Crear",
+		"common.add": "Añadir",
+		"common.close": "Cerrar",
+		"common.back": "Volver",
+		"common.next": "Siguiente",
+		"common.previous": "Anterior",
+		"common.confirm": "Confirmar",
+		"common.search": "Buscar",
+		"common.filter": "Filtrar",
+		"common.loading": "Cargando...",
+		"common.copy": "Copiar",
+		"common.copied": "Copiado",
+		"common.download": "Descargar",
+		"common.exportPdf": "Exportar PDF",
+		"common.exportExcel": "Exportar Excel",
+		"common.share": "Compartir",
+		"common.refresh": "Actualizar",
+		"common.yes": "Sí",
+		"common.no": "No",
+		"common.all": "Todos",
+		"common.none": "Ninguno",
+		"common.optional": "Opcional",
+		"common.required": "Obligatorio",
+		"common.settings": "Ajustes",
+		"common.profile": "Mi perfil",
+		"common.help": "Ayuda",
+		"common.language": "Idioma",
+		"common.logout": "Cerrar sesión",
+		"common.login": "Iniciar sesión",
+		"common.register": "Crear cuenta",
+		"common.open": "Abrir",
+		"common.view": "Ver",
+		"nav.portal": "Portal Magrana",
+		"nav.control": "Magrana Control",
+		"nav.actimagen": "Actimagen",
+		"nav.examenes": "Magrana Exámenes",
+		"nav.colab": "Magrana Colab",
+		"nav.escape": "Magrana Escape",
+		"nav.edukard": "Magrana Edukard",
+		"nav.dashboard": "Panel principal",
+		"nav.myClasses": "Mis clases",
+		"nav.grades": "Calificaciones",
+		"nav.attendance": "Asistencia",
+		"nav.rubrics": "Rúbricas",
+		"nav.calendar": "Calendario",
+		"nav.reports": "Informes",
+		"nav.students": "Alumnado",
+		"nav.teachers": "Profesorado",
+		"nav.admin": "Administración",
+		"nav.joinPin": "Entrar con PIN",
+		"edu.student": "Alumno/a",
+		"edu.students": "Alumnado",
+		"edu.teacher": "Docente",
+		"edu.teachers": "Profesorado",
+		"edu.class": "Clase",
+		"edu.classes": "Clases",
+		"edu.course": "Curso",
+		"edu.term": "Trimestre",
+		"edu.term1": "1º Trimestre",
+		"edu.term2": "2º Trimestre",
+		"edu.term3": "3º Trimestre",
+		"edu.global": "Global",
+		"edu.grade": "Nota",
+		"edu.average": "Media",
+		"edu.passed": "Aprobado",
+		"edu.failed": "Suspenso",
+		"edu.ra": "RA",
+		"edu.raFull": "Resultado de Aprendizaje",
+		"edu.ce": "CE",
+		"edu.ceFull": "Criterio de Evaluación",
+		"edu.competency": "Competencia Específica",
+		"edu.competencies": "Competencias Específicas",
+		"edu.rubric": "Rúbrica",
+		"edu.activity": "Actividad",
+		"edu.exam": "Examen",
+		"edu.recovery": "Recuperación",
+		"edu.pin": "PIN",
+		"edu.room": "Sala",
+		"auth.email": "Correo electrónico",
+		"auth.password": "Contraseña",
+		"auth.forgotPassword": "¿Has olvidado tu contraseña?",
+		"auth.signIn": "Entrar",
+		"auth.signUp": "Registrarse",
+		"auth.fullName": "Nombre y apellidos",
+		"auth.roleTeacher": "Soy docente",
+		"auth.roleStudent": "Soy alumno/a",
+		"auth.guestAccess": "Acceso con PIN",
+		"auth.enterPin": "Introduce el PIN de 6 dígitos",
+		"status.saved": "Guardado correctamente",
+		"status.errorGeneric": "Ha ocurrido un error inesperado",
+		"status.connectionError": "Error de conexión. Inténtalo de nuevo.",
+		"status.noResults": "No se han encontrado resultados",
+		"status.empty": "Sin datos todavía",
+		"status.active": "Activo",
+		"status.closed": "Cerrado",
+		"status.pending": "Pendiente",
+		"status.validated": "Validado",
+		"status.rejected": "Rechazado"
+	},
+	ca: {
+		"common.save": "Desar",
+		"common.saving": "Desant...",
+		"common.cancel": "Cancel·lar",
+		"common.delete": "Eliminar",
+		"common.edit": "Editar",
+		"common.create": "Crear",
+		"common.add": "Afegir",
+		"common.close": "Tancar",
+		"common.back": "Tornar",
+		"common.next": "Següent",
+		"common.previous": "Anterior",
+		"common.confirm": "Confirmar",
+		"common.search": "Cercar",
+		"common.filter": "Filtrar",
+		"common.loading": "Carregant...",
+		"common.copy": "Copiar",
+		"common.copied": "Copiat",
+		"common.download": "Descarregar",
+		"common.exportPdf": "Exportar PDF",
+		"common.exportExcel": "Exportar Excel",
+		"common.share": "Compartir",
+		"common.refresh": "Actualitzar",
+		"common.yes": "Sí",
+		"common.no": "No",
+		"common.all": "Tots",
+		"common.none": "Cap",
+		"common.optional": "Opcional",
+		"common.required": "Obligatori",
+		"common.settings": "Configuració",
+		"common.profile": "El meu perfil",
+		"common.help": "Ajuda",
+		"common.language": "Idioma",
+		"common.logout": "Tancar sessió",
+		"common.login": "Iniciar sessió",
+		"common.register": "Crear compte",
+		"common.open": "Obrir",
+		"common.view": "Veure",
+		"nav.portal": "Portal Magrana",
+		"nav.control": "Magrana Control",
+		"nav.actimagen": "Actimagen",
+		"nav.examenes": "Magrana Exàmens",
+		"nav.colab": "Magrana Colab",
+		"nav.escape": "Magrana Escape",
+		"nav.edukard": "Magrana Edukard",
+		"nav.dashboard": "Tauler principal",
+		"nav.myClasses": "Les meves classes",
+		"nav.grades": "Qualificacions",
+		"nav.attendance": "Assistència",
+		"nav.rubrics": "Rúbriques",
+		"nav.calendar": "Calendari",
+		"nav.reports": "Informes",
+		"nav.students": "Alumnat",
+		"nav.teachers": "Professorat",
+		"nav.admin": "Administració",
+		"nav.joinPin": "Entrar amb PIN",
+		"edu.student": "Alumne/a",
+		"edu.students": "Alumnat",
+		"edu.teacher": "Docent",
+		"edu.teachers": "Professorat",
+		"edu.class": "Classe",
+		"edu.classes": "Classes",
+		"edu.course": "Curs",
+		"edu.term": "Trimestre",
+		"edu.term1": "1r Trimestre",
+		"edu.term2": "2n Trimestre",
+		"edu.term3": "3r Trimestre",
+		"edu.global": "Global",
+		"edu.grade": "Nota",
+		"edu.average": "Mitjana",
+		"edu.passed": "Aprovat",
+		"edu.failed": "Suspès",
+		"edu.ra": "RA",
+		"edu.raFull": "Resultat d'Aprenentatge",
+		"edu.ce": "CA",
+		"edu.ceFull": "Criteri d'Avaluació",
+		"edu.competency": "Competència Específica",
+		"edu.competencies": "Competències Específiques",
+		"edu.rubric": "Rúbrica",
+		"edu.activity": "Activitat",
+		"edu.exam": "Examen",
+		"edu.recovery": "Recuperació",
+		"edu.pin": "PIN",
+		"edu.room": "Sala",
+		"auth.email": "Correu electrònic",
+		"auth.password": "Contrasenya",
+		"auth.forgotPassword": "Has oblidat la contrasenya?",
+		"auth.signIn": "Entrar",
+		"auth.signUp": "Registrar-se",
+		"auth.fullName": "Nom i cognoms",
+		"auth.roleTeacher": "Sóc docent",
+		"auth.roleStudent": "Sóc alumne/a",
+		"auth.guestAccess": "Accés amb PIN",
+		"auth.enterPin": "Introdueix el PIN de 6 dígits",
+		"status.saved": "Desat correctament",
+		"status.errorGeneric": "Hi ha hagut un error inesperat",
+		"status.connectionError": "Error de connexió. Torna-ho a provar.",
+		"status.noResults": "No s'han trobat resultats",
+		"status.empty": "Sense dades encara",
+		"status.active": "Actiu",
+		"status.closed": "Tancat",
+		"status.pending": "Pendent",
+		"status.validated": "Validat",
+		"status.rejected": "Rebutjat"
+	},
+	va: {
+		"common.save": "Guardar",
+		"common.saving": "Guardant...",
+		"common.search": "Buscar",
+		"common.view": "Vore",
+		"nav.myClasses": "Les meues classes",
+		"edu.failed": "Suspés",
+		"auth.roleTeacher": "Soc docent",
+		"auth.roleStudent": "Soc alumne/a",
+		"status.saved": "Guardat correctament",
+		"status.connectionError": "Error de connexió. Torna a intentar-ho."
+	},
+	gl: {
+		"common.save": "Gardar",
+		"common.saving": "Gardando...",
+		"common.cancel": "Cancelar",
+		"common.delete": "Eliminar",
+		"common.edit": "Editar",
+		"common.create": "Crear",
+		"common.add": "Engadir",
+		"common.close": "Pechar",
+		"common.back": "Volver",
+		"common.next": "Seguinte",
+		"common.previous": "Anterior",
+		"common.confirm": "Confirmar",
+		"common.search": "Buscar",
+		"common.filter": "Filtrar",
+		"common.loading": "Cargando...",
+		"common.copy": "Copiar",
+		"common.copied": "Copiado",
+		"common.download": "Descargar",
+		"common.exportPdf": "Exportar PDF",
+		"common.exportExcel": "Exportar Excel",
+		"common.share": "Compartir",
+		"common.refresh": "Actualizar",
+		"common.yes": "Si",
+		"common.no": "Non",
+		"common.all": "Todos",
+		"common.none": "Ningún",
+		"common.optional": "Opcional",
+		"common.required": "Obrigatorio",
+		"common.settings": "Axustes",
+		"common.profile": "O meu perfil",
+		"common.help": "Axuda",
+		"common.language": "Idioma",
+		"common.logout": "Pechar sesión",
+		"common.login": "Iniciar sesión",
+		"common.register": "Crear conta",
+		"common.open": "Abrir",
+		"common.view": "Ver",
+		"nav.portal": "Portal Magrana",
+		"nav.control": "Magrana Control",
+		"nav.actimagen": "Actimagen",
+		"nav.examenes": "Magrana Exames",
+		"nav.colab": "Magrana Colab",
+		"nav.escape": "Magrana Escape",
+		"nav.edukard": "Magrana Edukard",
+		"nav.dashboard": "Panel principal",
+		"nav.myClasses": "As miñas clases",
+		"nav.grades": "Cualificacións",
+		"nav.attendance": "Asistencia",
+		"nav.rubrics": "Rúbricas",
+		"nav.calendar": "Calendario",
+		"nav.reports": "Informes",
+		"nav.students": "Alumnado",
+		"nav.teachers": "Profesorado",
+		"nav.admin": "Administración",
+		"nav.joinPin": "Entrar con PIN",
+		"edu.student": "Alumno/a",
+		"edu.students": "Alumnado",
+		"edu.teacher": "Docente",
+		"edu.teachers": "Profesorado",
+		"edu.class": "Clase",
+		"edu.classes": "Clases",
+		"edu.course": "Curso",
+		"edu.term": "Trimestre",
+		"edu.term1": "1º Trimestre",
+		"edu.term2": "2º Trimestre",
+		"edu.term3": "3º Trimestre",
+		"edu.global": "Global",
+		"edu.grade": "Nota",
+		"edu.average": "Media",
+		"edu.passed": "Aprobado",
+		"edu.failed": "Suspenso",
+		"edu.ra": "RA",
+		"edu.raFull": "Resultado de Aprendizaxe",
+		"edu.ce": "CA",
+		"edu.ceFull": "Criterio de Avaliación",
+		"edu.competency": "Competencia Específica",
+		"edu.competencies": "Competencias Específicas",
+		"edu.rubric": "Rúbrica",
+		"edu.activity": "Actividade",
+		"edu.exam": "Exame",
+		"edu.recovery": "Recuperación",
+		"edu.pin": "PIN",
+		"edu.room": "Sala",
+		"auth.email": "Correo electrónico",
+		"auth.password": "Contrasinal",
+		"auth.forgotPassword": "Esqueciches o contrasinal?",
+		"auth.signIn": "Entrar",
+		"auth.signUp": "Rexistrarse",
+		"auth.fullName": "Nome e apelidos",
+		"auth.roleTeacher": "Son docente",
+		"auth.roleStudent": "Son alumno/a",
+		"auth.guestAccess": "Acceso con PIN",
+		"auth.enterPin": "Introduce o PIN de 6 díxitos",
+		"status.saved": "Gardado correctamente",
+		"status.errorGeneric": "Produciuse un erro inesperado",
+		"status.connectionError": "Erro de conexión. Téntao de novo.",
+		"status.noResults": "Non se atoparon resultados",
+		"status.empty": "Aínda sen datos",
+		"status.active": "Activo",
+		"status.closed": "Pechado",
+		"status.pending": "Pendente",
+		"status.validated": "Validado",
+		"status.rejected": "Rexeitado"
+	},
+	eu: {
+		"common.save": "Gorde",
+		"common.saving": "Gordetzen...",
+		"common.cancel": "Utzi",
+		"common.delete": "Ezabatu",
+		"common.edit": "Editatu",
+		"common.create": "Sortu",
+		"common.add": "Gehitu",
+		"common.close": "Itxi",
+		"common.back": "Itzuli",
+		"common.next": "Hurrengoa",
+		"common.previous": "Aurrekoa",
+		"common.confirm": "Berretsi",
+		"common.search": "Bilatu",
+		"common.filter": "Iragazi",
+		"common.loading": "Kargatzen...",
+		"common.copy": "Kopiatu",
+		"common.copied": "Kopiatuta",
+		"common.download": "Deskargatu",
+		"common.exportPdf": "Esportatu PDF",
+		"common.exportExcel": "Esportatu Excel",
+		"common.share": "Partekatu",
+		"common.refresh": "Eguneratu",
+		"common.yes": "Bai",
+		"common.no": "Ez",
+		"common.all": "Guztiak",
+		"common.none": "Bat ere ez",
+		"common.optional": "Aukerakoa",
+		"common.required": "Derrigorrezkoa",
+		"common.settings": "Ezarpenak",
+		"common.profile": "Nire profila",
+		"common.help": "Laguntza",
+		"common.language": "Hizkuntza",
+		"common.logout": "Saioa itxi",
+		"common.login": "Saioa hasi",
+		"common.register": "Kontua sortu",
+		"common.open": "Ireki",
+		"common.view": "Ikusi",
+		"nav.portal": "Magrana Ataria",
+		"nav.control": "Magrana Control",
+		"nav.actimagen": "Actimagen",
+		"nav.examenes": "Magrana Azterketak",
+		"nav.colab": "Magrana Colab",
+		"nav.escape": "Magrana Escape",
+		"nav.edukard": "Magrana Edukard",
+		"nav.dashboard": "Hasierako panela",
+		"nav.myClasses": "Nire gelak",
+		"nav.grades": "Kalifikazioak",
+		"nav.attendance": "Asistentzia",
+		"nav.rubrics": "Errubrikak",
+		"nav.calendar": "Egutegia",
+		"nav.reports": "Txostenak",
+		"nav.students": "Ikasleak",
+		"nav.teachers": "Irakasleak",
+		"nav.admin": "Administrazioa",
+		"nav.joinPin": "Sartu PINarekin",
+		"edu.student": "Ikaslea",
+		"edu.students": "Ikasleak",
+		"edu.teacher": "Irakaslea",
+		"edu.teachers": "Irakasleak",
+		"edu.class": "Gela",
+		"edu.classes": "Gelak",
+		"edu.course": "Ikasturtea",
+		"edu.term": "Hiruhilekoa",
+		"edu.term1": "1. Hiruhilekoa",
+		"edu.term2": "2. Hiruhilekoa",
+		"edu.term3": "3. Hiruhilekoa",
+		"edu.global": "Orokorra",
+		"edu.grade": "Nota",
+		"edu.average": "Batez bestekoa",
+		"edu.passed": "Gaindituta",
+		"edu.failed": "Ez gaindituta",
+		"edu.ra": "IE",
+		"edu.raFull": "Ikaskuntza-emaitza",
+		"edu.ce": "EI",
+		"edu.ceFull": "Ebaluazio-irizpidea",
+		"edu.competency": "Konpetentzia Espezifikoa",
+		"edu.competencies": "Konpetentzia Espezifikoak",
+		"edu.rubric": "Errubrika",
+		"edu.activity": "Jarduera",
+		"edu.exam": "Azterketa",
+		"edu.recovery": "Berreskurapena",
+		"edu.pin": "PINa",
+		"edu.room": "Gela",
+		"auth.email": "Posta elektronikoa",
+		"auth.password": "Pasahitza",
+		"auth.forgotPassword": "Pasahitza ahaztu duzu?",
+		"auth.signIn": "Sartu",
+		"auth.signUp": "Erregistratu",
+		"auth.fullName": "Izen-abizenak",
+		"auth.roleTeacher": "Irakaslea naiz",
+		"auth.roleStudent": "Ikaslea naiz",
+		"auth.guestAccess": "PIN bidezko sarbidea",
+		"auth.enterPin": "Sartu 6 digituko PINa",
+		"status.saved": "Ondo gorde da",
+		"status.errorGeneric": "Ustekabeko errorea gertatu da",
+		"status.connectionError": "Konexio-errorea. Saiatu berriro.",
+		"status.noResults": "Ez da emaitzarik aurkitu",
+		"status.empty": "Oraindik daturik ez",
+		"status.active": "Aktibo",
+		"status.closed": "Itxita",
+		"status.pending": "Zain",
+		"status.validated": "Balioztatuta",
+		"status.rejected": "Baztertuta"
+	}
+};
+//#endregion
+//#region src/i18n/i18nCore.ts
+function normalizeLocale(raw) {
+	if (!raw) return null;
+	const clean = String(raw).trim().toLowerCase().replace(/_/g, "-");
+	if (!clean) return null;
+	if (clean === "va" || clean === "val" || clean.includes("valencia")) return "va";
+	if (clean === "ca" || clean.startsWith("ca-")) return "ca";
+	if (clean === "gl" || clean.startsWith("gl-")) return "gl";
+	if (clean === "eu" || clean.startsWith("eu-")) return "eu";
+	if (clean === "es" || clean.startsWith("es-")) return "es";
+	return null;
+}
+function detectInitialLocale(options) {
+	const search = options?.urlSearch !== void 0 ? options.urlSearch : typeof window !== "undefined" ? window.location.search : "";
+	if (search) try {
+		const fromUrl = normalizeLocale(new URLSearchParams(search).get("lang"));
+		if (fromUrl) return fromUrl;
+	} catch {}
+	const storage = options?.storage !== void 0 ? options.storage : typeof window !== "undefined" ? window.localStorage : null;
+	if (storage) try {
+		const fromStorage = normalizeLocale(storage.getItem(MAGRANA_LOCALE_STORAGE_KEY));
+		if (fromStorage) return fromStorage;
+	} catch {}
+	const fromUser = normalizeLocale(options?.userLocale);
+	if (fromUser) return fromUser;
+	const fromNav = normalizeLocale(options?.navigatorLang !== void 0 ? options.navigatorLang : typeof navigator !== "undefined" ? navigator.language : null);
+	if (fromNav) return fromNav;
+	return "es";
+}
+function interpolateMessage(template, params) {
+	if (!params) return template;
+	return template.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_, key) => {
+		const val = params[key];
+		return val !== void 0 && val !== null ? String(val) : "";
+	});
+}
+function resolveMessage(locale, key, dicts, params, fallbackText) {
+	const chain = locale === "va" ? [
+		"va",
+		"ca",
+		"es"
+	] : locale === "es" ? ["es"] : [locale, "es"];
+	for (const lang of chain) for (let i = dicts.length - 1; i >= 0; i--) {
+		const val = dicts[i]?.[lang]?.[key];
+		if (val !== void 0) return interpolateMessage(val, params);
+	}
+	return interpolateMessage(fallbackText ?? key, params);
+}
+function appendLangToUrl(url, locale) {
+	if (!url || !url.trim()) return url;
+	try {
+		const isAbsolute = /^https?:\/\//i.test(url);
+		const parsed = new URL(url, "https://magranaedu.com");
+		parsed.searchParams.set("lang", locale);
+		if (isAbsolute) return parsed.toString();
+		return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+	} catch {
+		return `${url}${url.includes("?") ? "&" : "?"}lang=${encodeURIComponent(locale)}`;
+	}
+}
+function formatLocalizedDate(date, locale, options) {
+	const d = date instanceof Date ? date : new Date(date);
+	if (Number.isNaN(d.getTime())) return String(date);
+	const bcp47 = LOCALE_META[locale]?.bcp47 || "es-ES";
+	try {
+		return new Intl.DateTimeFormat(bcp47, options).format(d);
+	} catch {
+		return new Intl.DateTimeFormat(locale === "va" ? "ca-ES" : "es-ES", options).format(d);
+	}
+}
+//#endregion
+//#region src/i18n/MagranaI18nProvider.tsx
+var defaultT = (key, params, fallbackText) => resolveMessage("es", key, [COMMON_MESSAGES], params, fallbackText);
+var MagranaI18nContext = (0, react$1.createContext)({
+	locale: "es",
+	setLocale: () => {},
+	t: defaultT,
+	formatDate: (date, options) => formatLocalizedDate(date, "es", options),
+	withLang: (url) => appendLangToUrl(url, "es")
+});
+var MagranaI18nProvider = ({ children, appMessages, userLocale, initialLocale, onLocaleChange }) => {
+	const [locale, setLocaleState] = (0, react$1.useState)(() => initialLocale || "es");
+	(0, react$1.useEffect)(() => {
+		if (initialLocale) return;
+		const detected = detectInitialLocale({ userLocale });
+		setLocaleState(detected);
+		try {
+			window.localStorage.setItem(MAGRANA_LOCALE_STORAGE_KEY, detected);
+		} catch {}
+	}, [initialLocale, userLocale]);
+	(0, react$1.useEffect)(() => {
+		if (typeof document !== "undefined") document.documentElement.lang = LOCALE_META[locale]?.bcp47 || "es-ES";
+	}, [locale]);
+	(0, react$1.useEffect)(() => {
+		if (typeof window === "undefined") return;
+		const onStorage = (e) => {
+			if (e.key !== "magrana_locale") return;
+			const next = normalizeLocale(e.newValue);
+			if (next) setLocaleState(next);
+		};
+		window.addEventListener("storage", onStorage);
+		return () => window.removeEventListener("storage", onStorage);
+	}, []);
+	const setLocale = (0, react$1.useCallback)((next) => {
+		setLocaleState(next);
+		try {
+			if (typeof window !== "undefined") window.localStorage.setItem(MAGRANA_LOCALE_STORAGE_KEY, next);
+		} catch {}
+		onLocaleChange?.(next);
+	}, [onLocaleChange]);
+	const dicts = (0, react$1.useMemo)(() => appMessages ? [COMMON_MESSAGES, appMessages] : [COMMON_MESSAGES], [appMessages]);
+	const t = (0, react$1.useCallback)((key, params, fallbackText) => resolveMessage(locale, key, dicts, params, fallbackText), [locale, dicts]);
+	const formatDate = (0, react$1.useCallback)((date, options) => formatLocalizedDate(date, locale, options), [locale]);
+	const withLang = (0, react$1.useCallback)((url) => appendLangToUrl(url, locale), [locale]);
+	const value = (0, react$1.useMemo)(() => ({
+		locale,
+		setLocale,
+		t,
+		formatDate,
+		withLang
+	}), [
+		locale,
+		setLocale,
+		t,
+		formatDate,
+		withLang
+	]);
+	return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MagranaI18nContext.Provider, {
+		value,
+		children
+	});
+};
+function useMagranaI18n() {
+	return (0, react$1.useContext)(MagranaI18nContext);
+}
+//#endregion
+//#region src/i18n/LanguageSelector.tsx
+var LanguageSelector = ({ compact = false, align = "right", className = "" }) => {
+	const { locale, setLocale, t } = useMagranaI18n();
+	const [open, setOpen] = (0, react$1.useState)(false);
+	const rootRef = (0, react$1.useRef)(null);
+	(0, react$1.useEffect)(() => {
+		if (!open) return;
+		const onDocClick = (e) => {
+			if (rootRef.current && !rootRef.current.contains(e.target)) setOpen(false);
+		};
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") setOpen(false);
+		};
+		document.addEventListener("mousedown", onDocClick);
+		document.addEventListener("keydown", onKeyDown);
+		return () => {
+			document.removeEventListener("mousedown", onDocClick);
+			document.removeEventListener("keydown", onKeyDown);
+		};
+	}, [open]);
+	const current = LOCALE_META[locale] || LOCALE_META.es;
+	const handleSelect = (next) => {
+		setLocale(next);
+		setOpen(false);
+	};
+	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+		ref: rootRef,
+		className,
+		style: {
+			position: "relative",
+			display: "inline-block"
+		},
+		children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+			type: "button",
+			onClick: () => setOpen((v) => !v),
+			"aria-label": t("common.language"),
+			"aria-expanded": open,
+			"aria-haspopup": "listbox",
+			style: {
+				display: "inline-flex",
+				alignItems: "center",
+				gap: "6px",
+				padding: compact ? "6px 10px" : "7px 12px",
+				borderRadius: "9999px",
+				border: "1px solid rgba(148, 163, 184, 0.35)",
+				background: "rgba(15, 23, 42, 0.04)",
+				color: "inherit",
+				fontSize: "12px",
+				fontWeight: 700,
+				lineHeight: 1,
+				cursor: "pointer",
+				whiteSpace: "nowrap"
+			},
+			children: [
+				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("svg", {
+					width: "14",
+					height: "14",
+					viewBox: "0 0 24 24",
+					fill: "none",
+					stroke: "currentColor",
+					strokeWidth: "2",
+					strokeLinecap: "round",
+					strokeLinejoin: "round",
+					"aria-hidden": "true",
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
+							cx: "12",
+							cy: "12",
+							r: "10"
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M2 12h20" })
+					]
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: compact ? current.shortLabel : current.label }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("svg", {
+					width: "12",
+					height: "12",
+					viewBox: "0 0 24 24",
+					fill: "none",
+					stroke: "currentColor",
+					strokeWidth: "2.5",
+					strokeLinecap: "round",
+					strokeLinejoin: "round",
+					"aria-hidden": "true",
+					style: {
+						transform: open ? "rotate(180deg)" : "rotate(0deg)",
+						transition: "transform 150ms ease"
+					},
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "m6 9 6 6 6-6" })
+				})
+			]
+		}), open && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+			role: "listbox",
+			"aria-label": t("common.language"),
+			style: {
+				position: "absolute",
+				top: "calc(100% + 6px)",
+				...align === "right" ? { right: 0 } : { left: 0 },
+				minWidth: "154px",
+				padding: "5px",
+				borderRadius: "14px",
+				background: "#0f172a",
+				color: "#f8fafc",
+				border: "1px solid rgba(148, 163, 184, 0.22)",
+				boxShadow: "0 14px 32px rgba(15, 23, 42, 0.35)",
+				zIndex: 90
+			},
+			children: SUPPORTED_LOCALES.map((code) => {
+				const meta = LOCALE_META[code];
+				const active = code === locale;
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+					type: "button",
+					role: "option",
+					"aria-selected": active,
+					onClick: () => handleSelect(code),
+					style: {
+						width: "100%",
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "space-between",
+						gap: "10px",
+						padding: "8px 10px",
+						borderRadius: "10px",
+						border: "none",
+						background: active ? "rgba(225, 29, 72, 0.22)" : "transparent",
+						color: active ? "#fda4af" : "#e2e8f0",
+						fontSize: "12.5px",
+						fontWeight: active ? 700 : 500,
+						cursor: "pointer",
+						textAlign: "left"
+					},
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: meta.label }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						style: {
+							fontSize: "10px",
+							fontWeight: 800,
+							opacity: active ? 1 : .55,
+							letterSpacing: "0.04em"
+						},
+						children: meta.shortLabel
+					})]
+				}, code);
+			})
+		})]
+	});
+};
+//#endregion
+//#region src/i18n/curricularGlossary.ts
+var es = {
+	learningOutcome: "Resultado de Aprendizaje",
+	learningOutcomes: "Resultados de Aprendizaje",
+	learningOutcomeAbbr: "RA",
+	evaluationCriterion: "Criterio de Evaluación",
+	evaluationCriteria: "Criterios de Evaluación",
+	evaluationCriterionAbbr: "CE",
+	specificCompetence: "Competencia Específica",
+	specificCompetences: "Competencias Específicas",
+	term: "Trimestre",
+	evaluationPeriod: "Evaluación",
+	academicYear: "Curso Académico",
+	subject: "Asignatura",
+	group: "Grupo",
+	rubric: "Rúbrica",
+	rubrics: "Rúbricas",
+	grade: "Calificación",
+	grades: "Calificaciones",
+	average: "Media",
+	passed: "Aprobado",
+	failed: "Suspenso",
+	recovery: "Recuperación",
+	attendance: "Asistencia",
+	present: "Presente",
+	unjustifiedAbsence: "Falta injustificada",
+	justifiedAbsence: "Falta justificada",
+	late: "Retraso",
+	incident: "Incidencia",
+	positive: "Positivo",
+	classroomDiary: "Diario de aula",
+	student: "Alumno/a",
+	students: "Alumnado",
+	teacher: "Docente"
+};
+var ca = {
+	learningOutcome: "Resultat d'Aprenentatge",
+	learningOutcomes: "Resultats d'Aprenentatge",
+	learningOutcomeAbbr: "RA",
+	evaluationCriterion: "Criteri d'Avaluació",
+	evaluationCriteria: "Criteris d'Avaluació",
+	evaluationCriterionAbbr: "CA",
+	specificCompetence: "Competència Específica",
+	specificCompetences: "Competències Específiques",
+	term: "Trimestre",
+	evaluationPeriod: "Avaluació",
+	academicYear: "Curs Acadèmic",
+	subject: "Matèria / Mòdul",
+	group: "Grup",
+	rubric: "Rúbrica",
+	rubrics: "Rúbriques",
+	grade: "Qualificació",
+	grades: "Qualificacions",
+	average: "Mitjana",
+	passed: "Aprovat",
+	failed: "Suspès",
+	recovery: "Recuperació",
+	attendance: "Assistència",
+	present: "Present",
+	unjustifiedAbsence: "Falta injustificada",
+	justifiedAbsence: "Falta justificada",
+	late: "Retard",
+	incident: "Incidència",
+	positive: "Positiu",
+	classroomDiary: "Diari d'aula",
+	student: "Alumne/a",
+	students: "Alumnat",
+	teacher: "Docent"
+};
+var CURRICULAR_GLOSSARY = {
+	es,
+	ca,
+	va: {
+		...ca,
+		failed: "Suspés",
+		subject: "Assignatura / Mòdul"
+	},
+	gl: {
+		learningOutcome: "Resultado de Aprendizaxe",
+		learningOutcomes: "Resultados de Aprendizaxe",
+		learningOutcomeAbbr: "RA",
+		evaluationCriterion: "Criterio de Avaliación",
+		evaluationCriteria: "Criterios de Avaliación",
+		evaluationCriterionAbbr: "CA",
+		specificCompetence: "Competencia Específica",
+		specificCompetences: "Competencias Específicas",
+		term: "Trimestre",
+		evaluationPeriod: "Avaliación",
+		academicYear: "Curso Académico",
+		subject: "Materia / Módulo",
+		group: "Grupo",
+		rubric: "Rúbrica",
+		rubrics: "Rúbricas",
+		grade: "Cualificación",
+		grades: "Cualificacións",
+		average: "Media",
+		passed: "Aprobado",
+		failed: "Suspenso",
+		recovery: "Recuperación",
+		attendance: "Asistencia",
+		present: "Presente",
+		unjustifiedAbsence: "Falta inxustificada",
+		justifiedAbsence: "Falta xustificada",
+		late: "Atraso",
+		incident: "Incidencia",
+		positive: "Positivo",
+		classroomDiary: "Diario de aula",
+		student: "Alumno/a",
+		students: "Alumnado",
+		teacher: "Docente"
+	},
+	eu: {
+		learningOutcome: "Ikaskuntza-emaitza",
+		learningOutcomes: "Ikaskuntza-emaitzak",
+		learningOutcomeAbbr: "IE",
+		evaluationCriterion: "Ebaluazio-irizpidea",
+		evaluationCriteria: "Ebaluazio-irizpideak",
+		evaluationCriterionAbbr: "EI",
+		specificCompetence: "Konpetentzia Espezifikoa",
+		specificCompetences: "Konpetentzia Espezifikoak",
+		term: "Hiruhilekoa",
+		evaluationPeriod: "Ebaluazioa",
+		academicYear: "Ikasturtea",
+		subject: "Ikasgaia / Modulua",
+		group: "Taldea",
+		rubric: "Errubrika",
+		rubrics: "Errubrikak",
+		grade: "Kalifikazioa",
+		grades: "Kalifikazioak",
+		average: "Batez bestekoa",
+		passed: "Gainditua",
+		failed: "Gainditu gabea",
+		recovery: "Berreskurapena",
+		attendance: "Asistentzia",
+		present: "Bertaratua",
+		unjustifiedAbsence: "Justifikatu gabeko falta",
+		justifiedAbsence: "Justifikatutako falta",
+		late: "Atzerapena",
+		incident: "Gertakaria",
+		positive: "Positiboa",
+		classroomDiary: "Gelako egunkaria",
+		student: "Ikaslea",
+		students: "Ikasleak",
+		teacher: "Irakaslea"
+	}
+};
+function getCurricularGlossary(locale = "es") {
+	return CURRICULAR_GLOSSARY[locale] || CURRICULAR_GLOSSARY.es;
+}
+/**
+* Validates that every key in `es` exists and is non-empty in `ca`, `gl`, `eu`,
+* and that any key overridden in `va` is a valid key from `es`.
+*/
+function checkLocaleDictionaries(dictionaries) {
+	const issues = [];
+	const esDict = dictionaries.es || {};
+	const esKeys = Object.keys(esDict);
+	const esKeySet = new Set(esKeys);
+	for (const loc of [
+		"ca",
+		"gl",
+		"eu"
+	]) {
+		const dict = dictionaries[loc] || {};
+		for (const key of esKeys) {
+			const val = dict[key];
+			if (val === void 0) issues.push({
+				locale: loc,
+				key,
+				reason: "missing"
+			});
+			else if (!val.trim()) issues.push({
+				locale: loc,
+				key,
+				reason: "empty"
+			});
+		}
+	}
+	const vaDict = dictionaries.va || {};
+	for (const [key, val] of Object.entries(vaDict)) if (!esKeySet.has(key)) issues.push({
+		locale: "va",
+		key,
+		reason: "unknown_override"
+	});
+	else if (!val.trim()) issues.push({
+		locale: "va",
+		key,
+		reason: "empty"
+	});
+	return issues;
+}
+//#endregion
+//#region src/utils/useBlockCopyPaste.ts
+var ANTI_COPY_MESSAGES = {
+	es: {
+		paste: "Pegar está desactivado en esta actividad. Escribe con tus propias palabras.",
+		pasteOrDrop: "No se permite pegar ni arrastrar texto externo en esta actividad.",
+		copyCut: "Copiar y cortar están desactivados en esta actividad.",
+		drop: "No se permite arrastrar texto externo a las respuestas."
+	},
+	ca: {
+		paste: "Enganxar està desactivat en aquesta activitat. Escriu amb les teves pròpies paraules.",
+		pasteOrDrop: "No es permet enganxar ni arrossegar text extern en aquesta activitat.",
+		copyCut: "Copiar i tallar estan desactivats en aquesta activitat.",
+		drop: "No es permet arrossegar text extern a les respostes."
+	},
+	va: {
+		paste: "Apegar està desactivat en aquesta activitat. Escriu amb les teues pròpies paraules.",
+		pasteOrDrop: "No es permet apegar ni arrossegar text extern en aquesta activitat.",
+		copyCut: "Copiar i tallar estan desactivats en aquesta activitat.",
+		drop: "No es permet arrossegar text extern a les respostes."
+	},
+	gl: {
+		paste: "Pegar está desactivado nesta actividade. Escribe coas túas propias palabras.",
+		pasteOrDrop: "Non se permite pegar nin arrastrar texto externo nesta actividade.",
+		copyCut: "Copiar e cortar están desactivados nesta actividade.",
+		drop: "Non se permite arrastrar texto externo ás respostas."
+	},
+	eu: {
+		paste: "Itsastea desgaituta dago jarduera honetan. Idatzi zeure hitzekin.",
+		pasteOrDrop: "Ez da onartzen kanpoko testua itsastea edo arrastatzea jarduera honetan.",
+		copyCut: "Kopiatzea eta ebakitzea desgaituta daude jarduera honetan.",
+		drop: "Ez da onartzen kanpoko testua erantzunetara arrastatzea."
+	}
+};
+function isAllowedUrlInput(target, allowUrl) {
+	if (!allowUrl || !(target instanceof HTMLInputElement)) return false;
+	return target.type === "url";
+}
+/**
+* Blocks copy, cut, paste (keyboard, context menu, mobile keyboard `beforeinput`, and external drag-drop)
+* on student activity screens so students must read and write answers themselves.
+*/
+function useBlockCopyPaste(enabledOrOptions = true) {
+	const options = typeof enabledOrOptions === "boolean" ? { enabled: enabledOrOptions } : enabledOrOptions;
+	const enabled = options.enabled ?? true;
+	const allowPasteInUrlInputs = options.allowPasteInUrlInputs ?? false;
+	const disableUserSelect = options.disableUserSelect ?? true;
+	const { locale } = useMagranaI18n();
+	const [notice, setNotice] = (0, react$1.useState)(null);
+	(0, react$1.useEffect)(() => {
+		if (!enabled || typeof document === "undefined" || typeof window === "undefined") {
+			setNotice(null);
+			return;
+		}
+		const msgs = ANTI_COPY_MESSAGES[locale] || ANTI_COPY_MESSAGES.es;
+		let timer = null;
+		const warn = (msg) => {
+			setNotice(msg);
+			if (timer) clearTimeout(timer);
+			timer = setTimeout(() => setNotice(null), 2800);
+		};
+		const onPaste = (e) => {
+			if (isAllowedUrlInput(e.target, allowPasteInUrlInputs)) return;
+			e.preventDefault();
+			e.stopPropagation();
+			warn(msgs.paste);
+		};
+		const onBeforeInput = (e) => {
+			if (isAllowedUrlInput(e.target, allowPasteInUrlInputs)) return;
+			const inputType = String(e.inputType || "");
+			if (inputType === "insertFromPaste" || inputType === "insertFromPasteAsQuotation" || inputType === "insertFromDrop" || inputType === "insertFromYank") {
+				e.preventDefault();
+				e.stopPropagation();
+				warn(msgs.pasteOrDrop);
+			}
+		};
+		const onCopyOrCut = (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			warn(msgs.copyCut);
+		};
+		const onKeyDown = (e) => {
+			const mod = e.ctrlKey || e.metaKey;
+			const key = String(e.key || "").toLowerCase();
+			const isPasteShortcut = mod && key === "v" || e.shiftKey && key === "insert";
+			const isCopyCutShortcut = mod && (key === "c" || key === "x");
+			if (isPasteShortcut && isAllowedUrlInput(e.target, allowPasteInUrlInputs)) return;
+			if (isPasteShortcut || isCopyCutShortcut) {
+				e.preventDefault();
+				e.stopPropagation();
+				warn(isPasteShortcut ? msgs.paste : msgs.copyCut);
+			}
+		};
+		const onContextMenu = (e) => {
+			if (isAllowedUrlInput(e.target, allowPasteInUrlInputs)) return;
+			e.preventDefault();
+		};
+		const onDrop = (e) => {
+			if (isAllowedUrlInput(e.target, allowPasteInUrlInputs)) return;
+			const el = e.target;
+			const tag = String(el?.tagName || "").toLowerCase();
+			if (tag === "input" || tag === "textarea" || Boolean(el?.isContentEditable)) {
+				e.preventDefault();
+				e.stopPropagation();
+				warn(msgs.drop);
+			}
+		};
+		window.addEventListener("paste", onPaste, true);
+		document.addEventListener("paste", onPaste, true);
+		window.addEventListener("beforeinput", onBeforeInput, true);
+		document.addEventListener("beforeinput", onBeforeInput, true);
+		window.addEventListener("copy", onCopyOrCut, true);
+		document.addEventListener("copy", onCopyOrCut, true);
+		window.addEventListener("cut", onCopyOrCut, true);
+		document.addEventListener("cut", onCopyOrCut, true);
+		window.addEventListener("keydown", onKeyDown, true);
+		document.addEventListener("keydown", onKeyDown, true);
+		document.addEventListener("contextmenu", onContextMenu, true);
+		window.addEventListener("drop", onDrop, true);
+		document.addEventListener("drop", onDrop, true);
+		const prevUserSelect = document.body.style.userSelect;
+		if (disableUserSelect) document.body.style.userSelect = "none";
+		return () => {
+			if (timer) clearTimeout(timer);
+			window.removeEventListener("paste", onPaste, true);
+			document.removeEventListener("paste", onPaste, true);
+			window.removeEventListener("beforeinput", onBeforeInput, true);
+			document.removeEventListener("beforeinput", onBeforeInput, true);
+			window.removeEventListener("copy", onCopyOrCut, true);
+			document.removeEventListener("copy", onCopyOrCut, true);
+			window.removeEventListener("cut", onCopyOrCut, true);
+			document.removeEventListener("cut", onCopyOrCut, true);
+			window.removeEventListener("keydown", onKeyDown, true);
+			document.removeEventListener("keydown", onKeyDown, true);
+			document.removeEventListener("contextmenu", onContextMenu, true);
+			window.removeEventListener("drop", onDrop, true);
+			document.removeEventListener("drop", onDrop, true);
+			if (disableUserSelect) document.body.style.userSelect = prevUserSelect;
+		};
+	}, [
+		enabled,
+		allowPasteInUrlInputs,
+		disableUserSelect,
+		locale
+	]);
+	return notice;
+}
+//#endregion
 //#region src/activities/visual/visualQuestionTypes.ts
 function normalizeCompareText(val) {
 	return String(val || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
@@ -8969,957 +10067,6 @@ function QuickFeedbackBank({ onPick, getCurrentText, compact = false }) {
 	});
 }
 //#endregion
-//#region src/i18n/types.ts
-var SUPPORTED_LOCALES = [
-	"es",
-	"ca",
-	"va",
-	"gl",
-	"eu"
-];
-var LOCALE_META = {
-	es: {
-		code: "es",
-		label: "Castellano",
-		shortLabel: "ES",
-		bcp47: "es-ES"
-	},
-	ca: {
-		code: "ca",
-		label: "Català",
-		shortLabel: "CA",
-		bcp47: "ca-ES"
-	},
-	va: {
-		code: "va",
-		label: "Valencià",
-		shortLabel: "VA",
-		bcp47: "ca-ES-valencia"
-	},
-	gl: {
-		code: "gl",
-		label: "Galego",
-		shortLabel: "GL",
-		bcp47: "gl-ES"
-	},
-	eu: {
-		code: "eu",
-		label: "Euskara",
-		shortLabel: "EU",
-		bcp47: "eu-ES"
-	}
-};
-var MAGRANA_LOCALE_STORAGE_KEY = "magrana_locale";
-var COMMON_MESSAGES = {
-	es: {
-		"common.save": "Guardar",
-		"common.saving": "Guardando...",
-		"common.cancel": "Cancelar",
-		"common.delete": "Eliminar",
-		"common.edit": "Editar",
-		"common.create": "Crear",
-		"common.add": "Añadir",
-		"common.close": "Cerrar",
-		"common.back": "Volver",
-		"common.next": "Siguiente",
-		"common.previous": "Anterior",
-		"common.confirm": "Confirmar",
-		"common.search": "Buscar",
-		"common.filter": "Filtrar",
-		"common.loading": "Cargando...",
-		"common.copy": "Copiar",
-		"common.copied": "Copiado",
-		"common.download": "Descargar",
-		"common.exportPdf": "Exportar PDF",
-		"common.exportExcel": "Exportar Excel",
-		"common.share": "Compartir",
-		"common.refresh": "Actualizar",
-		"common.yes": "Sí",
-		"common.no": "No",
-		"common.all": "Todos",
-		"common.none": "Ninguno",
-		"common.optional": "Opcional",
-		"common.required": "Obligatorio",
-		"common.settings": "Ajustes",
-		"common.profile": "Mi perfil",
-		"common.help": "Ayuda",
-		"common.language": "Idioma",
-		"common.logout": "Cerrar sesión",
-		"common.login": "Iniciar sesión",
-		"common.register": "Crear cuenta",
-		"common.open": "Abrir",
-		"common.view": "Ver",
-		"nav.portal": "Portal Magrana",
-		"nav.control": "Magrana Control",
-		"nav.actimagen": "Actimagen",
-		"nav.examenes": "Magrana Exámenes",
-		"nav.colab": "Magrana Colab",
-		"nav.escape": "Magrana Escape",
-		"nav.edukard": "Magrana Edukard",
-		"nav.dashboard": "Panel principal",
-		"nav.myClasses": "Mis clases",
-		"nav.grades": "Calificaciones",
-		"nav.attendance": "Asistencia",
-		"nav.rubrics": "Rúbricas",
-		"nav.calendar": "Calendario",
-		"nav.reports": "Informes",
-		"nav.students": "Alumnado",
-		"nav.teachers": "Profesorado",
-		"nav.admin": "Administración",
-		"nav.joinPin": "Entrar con PIN",
-		"edu.student": "Alumno/a",
-		"edu.students": "Alumnado",
-		"edu.teacher": "Docente",
-		"edu.teachers": "Profesorado",
-		"edu.class": "Clase",
-		"edu.classes": "Clases",
-		"edu.course": "Curso",
-		"edu.term": "Trimestre",
-		"edu.term1": "1º Trimestre",
-		"edu.term2": "2º Trimestre",
-		"edu.term3": "3º Trimestre",
-		"edu.global": "Global",
-		"edu.grade": "Nota",
-		"edu.average": "Media",
-		"edu.passed": "Aprobado",
-		"edu.failed": "Suspenso",
-		"edu.ra": "RA",
-		"edu.raFull": "Resultado de Aprendizaje",
-		"edu.ce": "CE",
-		"edu.ceFull": "Criterio de Evaluación",
-		"edu.competency": "Competencia Específica",
-		"edu.competencies": "Competencias Específicas",
-		"edu.rubric": "Rúbrica",
-		"edu.activity": "Actividad",
-		"edu.exam": "Examen",
-		"edu.recovery": "Recuperación",
-		"edu.pin": "PIN",
-		"edu.room": "Sala",
-		"auth.email": "Correo electrónico",
-		"auth.password": "Contraseña",
-		"auth.forgotPassword": "¿Has olvidado tu contraseña?",
-		"auth.signIn": "Entrar",
-		"auth.signUp": "Registrarse",
-		"auth.fullName": "Nombre y apellidos",
-		"auth.roleTeacher": "Soy docente",
-		"auth.roleStudent": "Soy alumno/a",
-		"auth.guestAccess": "Acceso con PIN",
-		"auth.enterPin": "Introduce el PIN de 6 dígitos",
-		"status.saved": "Guardado correctamente",
-		"status.errorGeneric": "Ha ocurrido un error inesperado",
-		"status.connectionError": "Error de conexión. Inténtalo de nuevo.",
-		"status.noResults": "No se han encontrado resultados",
-		"status.empty": "Sin datos todavía",
-		"status.active": "Activo",
-		"status.closed": "Cerrado",
-		"status.pending": "Pendiente",
-		"status.validated": "Validado",
-		"status.rejected": "Rechazado"
-	},
-	ca: {
-		"common.save": "Desar",
-		"common.saving": "Desant...",
-		"common.cancel": "Cancel·lar",
-		"common.delete": "Eliminar",
-		"common.edit": "Editar",
-		"common.create": "Crear",
-		"common.add": "Afegir",
-		"common.close": "Tancar",
-		"common.back": "Tornar",
-		"common.next": "Següent",
-		"common.previous": "Anterior",
-		"common.confirm": "Confirmar",
-		"common.search": "Cercar",
-		"common.filter": "Filtrar",
-		"common.loading": "Carregant...",
-		"common.copy": "Copiar",
-		"common.copied": "Copiat",
-		"common.download": "Descarregar",
-		"common.exportPdf": "Exportar PDF",
-		"common.exportExcel": "Exportar Excel",
-		"common.share": "Compartir",
-		"common.refresh": "Actualitzar",
-		"common.yes": "Sí",
-		"common.no": "No",
-		"common.all": "Tots",
-		"common.none": "Cap",
-		"common.optional": "Opcional",
-		"common.required": "Obligatori",
-		"common.settings": "Configuració",
-		"common.profile": "El meu perfil",
-		"common.help": "Ajuda",
-		"common.language": "Idioma",
-		"common.logout": "Tancar sessió",
-		"common.login": "Iniciar sessió",
-		"common.register": "Crear compte",
-		"common.open": "Obrir",
-		"common.view": "Veure",
-		"nav.portal": "Portal Magrana",
-		"nav.control": "Magrana Control",
-		"nav.actimagen": "Actimagen",
-		"nav.examenes": "Magrana Exàmens",
-		"nav.colab": "Magrana Colab",
-		"nav.escape": "Magrana Escape",
-		"nav.edukard": "Magrana Edukard",
-		"nav.dashboard": "Tauler principal",
-		"nav.myClasses": "Les meves classes",
-		"nav.grades": "Qualificacions",
-		"nav.attendance": "Assistència",
-		"nav.rubrics": "Rúbriques",
-		"nav.calendar": "Calendari",
-		"nav.reports": "Informes",
-		"nav.students": "Alumnat",
-		"nav.teachers": "Professorat",
-		"nav.admin": "Administració",
-		"nav.joinPin": "Entrar amb PIN",
-		"edu.student": "Alumne/a",
-		"edu.students": "Alumnat",
-		"edu.teacher": "Docent",
-		"edu.teachers": "Professorat",
-		"edu.class": "Classe",
-		"edu.classes": "Classes",
-		"edu.course": "Curs",
-		"edu.term": "Trimestre",
-		"edu.term1": "1r Trimestre",
-		"edu.term2": "2n Trimestre",
-		"edu.term3": "3r Trimestre",
-		"edu.global": "Global",
-		"edu.grade": "Nota",
-		"edu.average": "Mitjana",
-		"edu.passed": "Aprovat",
-		"edu.failed": "Suspès",
-		"edu.ra": "RA",
-		"edu.raFull": "Resultat d'Aprenentatge",
-		"edu.ce": "CA",
-		"edu.ceFull": "Criteri d'Avaluació",
-		"edu.competency": "Competència Específica",
-		"edu.competencies": "Competències Específiques",
-		"edu.rubric": "Rúbrica",
-		"edu.activity": "Activitat",
-		"edu.exam": "Examen",
-		"edu.recovery": "Recuperació",
-		"edu.pin": "PIN",
-		"edu.room": "Sala",
-		"auth.email": "Correu electrònic",
-		"auth.password": "Contrasenya",
-		"auth.forgotPassword": "Has oblidat la contrasenya?",
-		"auth.signIn": "Entrar",
-		"auth.signUp": "Registrar-se",
-		"auth.fullName": "Nom i cognoms",
-		"auth.roleTeacher": "Sóc docent",
-		"auth.roleStudent": "Sóc alumne/a",
-		"auth.guestAccess": "Accés amb PIN",
-		"auth.enterPin": "Introdueix el PIN de 6 dígits",
-		"status.saved": "Desat correctament",
-		"status.errorGeneric": "Hi ha hagut un error inesperat",
-		"status.connectionError": "Error de connexió. Torna-ho a provar.",
-		"status.noResults": "No s'han trobat resultats",
-		"status.empty": "Sense dades encara",
-		"status.active": "Actiu",
-		"status.closed": "Tancat",
-		"status.pending": "Pendent",
-		"status.validated": "Validat",
-		"status.rejected": "Rebutjat"
-	},
-	va: {
-		"common.save": "Guardar",
-		"common.saving": "Guardant...",
-		"common.search": "Buscar",
-		"common.view": "Vore",
-		"nav.myClasses": "Les meues classes",
-		"edu.failed": "Suspés",
-		"auth.roleTeacher": "Soc docent",
-		"auth.roleStudent": "Soc alumne/a",
-		"status.saved": "Guardat correctament",
-		"status.connectionError": "Error de connexió. Torna a intentar-ho."
-	},
-	gl: {
-		"common.save": "Gardar",
-		"common.saving": "Gardando...",
-		"common.cancel": "Cancelar",
-		"common.delete": "Eliminar",
-		"common.edit": "Editar",
-		"common.create": "Crear",
-		"common.add": "Engadir",
-		"common.close": "Pechar",
-		"common.back": "Volver",
-		"common.next": "Seguinte",
-		"common.previous": "Anterior",
-		"common.confirm": "Confirmar",
-		"common.search": "Buscar",
-		"common.filter": "Filtrar",
-		"common.loading": "Cargando...",
-		"common.copy": "Copiar",
-		"common.copied": "Copiado",
-		"common.download": "Descargar",
-		"common.exportPdf": "Exportar PDF",
-		"common.exportExcel": "Exportar Excel",
-		"common.share": "Compartir",
-		"common.refresh": "Actualizar",
-		"common.yes": "Si",
-		"common.no": "Non",
-		"common.all": "Todos",
-		"common.none": "Ningún",
-		"common.optional": "Opcional",
-		"common.required": "Obrigatorio",
-		"common.settings": "Axustes",
-		"common.profile": "O meu perfil",
-		"common.help": "Axuda",
-		"common.language": "Idioma",
-		"common.logout": "Pechar sesión",
-		"common.login": "Iniciar sesión",
-		"common.register": "Crear conta",
-		"common.open": "Abrir",
-		"common.view": "Ver",
-		"nav.portal": "Portal Magrana",
-		"nav.control": "Magrana Control",
-		"nav.actimagen": "Actimagen",
-		"nav.examenes": "Magrana Exames",
-		"nav.colab": "Magrana Colab",
-		"nav.escape": "Magrana Escape",
-		"nav.edukard": "Magrana Edukard",
-		"nav.dashboard": "Panel principal",
-		"nav.myClasses": "As miñas clases",
-		"nav.grades": "Cualificacións",
-		"nav.attendance": "Asistencia",
-		"nav.rubrics": "Rúbricas",
-		"nav.calendar": "Calendario",
-		"nav.reports": "Informes",
-		"nav.students": "Alumnado",
-		"nav.teachers": "Profesorado",
-		"nav.admin": "Administración",
-		"nav.joinPin": "Entrar con PIN",
-		"edu.student": "Alumno/a",
-		"edu.students": "Alumnado",
-		"edu.teacher": "Docente",
-		"edu.teachers": "Profesorado",
-		"edu.class": "Clase",
-		"edu.classes": "Clases",
-		"edu.course": "Curso",
-		"edu.term": "Trimestre",
-		"edu.term1": "1º Trimestre",
-		"edu.term2": "2º Trimestre",
-		"edu.term3": "3º Trimestre",
-		"edu.global": "Global",
-		"edu.grade": "Nota",
-		"edu.average": "Media",
-		"edu.passed": "Aprobado",
-		"edu.failed": "Suspenso",
-		"edu.ra": "RA",
-		"edu.raFull": "Resultado de Aprendizaxe",
-		"edu.ce": "CA",
-		"edu.ceFull": "Criterio de Avaliación",
-		"edu.competency": "Competencia Específica",
-		"edu.competencies": "Competencias Específicas",
-		"edu.rubric": "Rúbrica",
-		"edu.activity": "Actividade",
-		"edu.exam": "Exame",
-		"edu.recovery": "Recuperación",
-		"edu.pin": "PIN",
-		"edu.room": "Sala",
-		"auth.email": "Correo electrónico",
-		"auth.password": "Contrasinal",
-		"auth.forgotPassword": "Esqueciches o contrasinal?",
-		"auth.signIn": "Entrar",
-		"auth.signUp": "Rexistrarse",
-		"auth.fullName": "Nome e apelidos",
-		"auth.roleTeacher": "Son docente",
-		"auth.roleStudent": "Son alumno/a",
-		"auth.guestAccess": "Acceso con PIN",
-		"auth.enterPin": "Introduce o PIN de 6 díxitos",
-		"status.saved": "Gardado correctamente",
-		"status.errorGeneric": "Produciuse un erro inesperado",
-		"status.connectionError": "Erro de conexión. Téntao de novo.",
-		"status.noResults": "Non se atoparon resultados",
-		"status.empty": "Aínda sen datos",
-		"status.active": "Activo",
-		"status.closed": "Pechado",
-		"status.pending": "Pendente",
-		"status.validated": "Validado",
-		"status.rejected": "Rexeitado"
-	},
-	eu: {
-		"common.save": "Gorde",
-		"common.saving": "Gordetzen...",
-		"common.cancel": "Utzi",
-		"common.delete": "Ezabatu",
-		"common.edit": "Editatu",
-		"common.create": "Sortu",
-		"common.add": "Gehitu",
-		"common.close": "Itxi",
-		"common.back": "Itzuli",
-		"common.next": "Hurrengoa",
-		"common.previous": "Aurrekoa",
-		"common.confirm": "Berretsi",
-		"common.search": "Bilatu",
-		"common.filter": "Iragazi",
-		"common.loading": "Kargatzen...",
-		"common.copy": "Kopiatu",
-		"common.copied": "Kopiatuta",
-		"common.download": "Deskargatu",
-		"common.exportPdf": "Esportatu PDF",
-		"common.exportExcel": "Esportatu Excel",
-		"common.share": "Partekatu",
-		"common.refresh": "Eguneratu",
-		"common.yes": "Bai",
-		"common.no": "Ez",
-		"common.all": "Guztiak",
-		"common.none": "Bat ere ez",
-		"common.optional": "Aukerakoa",
-		"common.required": "Derrigorrezkoa",
-		"common.settings": "Ezarpenak",
-		"common.profile": "Nire profila",
-		"common.help": "Laguntza",
-		"common.language": "Hizkuntza",
-		"common.logout": "Saioa itxi",
-		"common.login": "Saioa hasi",
-		"common.register": "Kontua sortu",
-		"common.open": "Ireki",
-		"common.view": "Ikusi",
-		"nav.portal": "Magrana Ataria",
-		"nav.control": "Magrana Control",
-		"nav.actimagen": "Actimagen",
-		"nav.examenes": "Magrana Azterketak",
-		"nav.colab": "Magrana Colab",
-		"nav.escape": "Magrana Escape",
-		"nav.edukard": "Magrana Edukard",
-		"nav.dashboard": "Hasierako panela",
-		"nav.myClasses": "Nire gelak",
-		"nav.grades": "Kalifikazioak",
-		"nav.attendance": "Asistentzia",
-		"nav.rubrics": "Errubrikak",
-		"nav.calendar": "Egutegia",
-		"nav.reports": "Txostenak",
-		"nav.students": "Ikasleak",
-		"nav.teachers": "Irakasleak",
-		"nav.admin": "Administrazioa",
-		"nav.joinPin": "Sartu PINarekin",
-		"edu.student": "Ikaslea",
-		"edu.students": "Ikasleak",
-		"edu.teacher": "Irakaslea",
-		"edu.teachers": "Irakasleak",
-		"edu.class": "Gela",
-		"edu.classes": "Gelak",
-		"edu.course": "Ikasturtea",
-		"edu.term": "Hiruhilekoa",
-		"edu.term1": "1. Hiruhilekoa",
-		"edu.term2": "2. Hiruhilekoa",
-		"edu.term3": "3. Hiruhilekoa",
-		"edu.global": "Orokorra",
-		"edu.grade": "Nota",
-		"edu.average": "Batez bestekoa",
-		"edu.passed": "Gaindituta",
-		"edu.failed": "Ez gaindituta",
-		"edu.ra": "IE",
-		"edu.raFull": "Ikaskuntza-emaitza",
-		"edu.ce": "EI",
-		"edu.ceFull": "Ebaluazio-irizpidea",
-		"edu.competency": "Konpetentzia Espezifikoa",
-		"edu.competencies": "Konpetentzia Espezifikoak",
-		"edu.rubric": "Errubrika",
-		"edu.activity": "Jarduera",
-		"edu.exam": "Azterketa",
-		"edu.recovery": "Berreskurapena",
-		"edu.pin": "PINa",
-		"edu.room": "Gela",
-		"auth.email": "Posta elektronikoa",
-		"auth.password": "Pasahitza",
-		"auth.forgotPassword": "Pasahitza ahaztu duzu?",
-		"auth.signIn": "Sartu",
-		"auth.signUp": "Erregistratu",
-		"auth.fullName": "Izen-abizenak",
-		"auth.roleTeacher": "Irakaslea naiz",
-		"auth.roleStudent": "Ikaslea naiz",
-		"auth.guestAccess": "PIN bidezko sarbidea",
-		"auth.enterPin": "Sartu 6 digituko PINa",
-		"status.saved": "Ondo gorde da",
-		"status.errorGeneric": "Ustekabeko errorea gertatu da",
-		"status.connectionError": "Konexio-errorea. Saiatu berriro.",
-		"status.noResults": "Ez da emaitzarik aurkitu",
-		"status.empty": "Oraindik daturik ez",
-		"status.active": "Aktibo",
-		"status.closed": "Itxita",
-		"status.pending": "Zain",
-		"status.validated": "Balioztatuta",
-		"status.rejected": "Baztertuta"
-	}
-};
-//#endregion
-//#region src/i18n/i18nCore.ts
-function normalizeLocale(raw) {
-	if (!raw) return null;
-	const clean = String(raw).trim().toLowerCase().replace(/_/g, "-");
-	if (!clean) return null;
-	if (clean === "va" || clean === "val" || clean.includes("valencia")) return "va";
-	if (clean === "ca" || clean.startsWith("ca-")) return "ca";
-	if (clean === "gl" || clean.startsWith("gl-")) return "gl";
-	if (clean === "eu" || clean.startsWith("eu-")) return "eu";
-	if (clean === "es" || clean.startsWith("es-")) return "es";
-	return null;
-}
-function detectInitialLocale(options) {
-	const search = options?.urlSearch !== void 0 ? options.urlSearch : typeof window !== "undefined" ? window.location.search : "";
-	if (search) try {
-		const fromUrl = normalizeLocale(new URLSearchParams(search).get("lang"));
-		if (fromUrl) return fromUrl;
-	} catch {}
-	const storage = options?.storage !== void 0 ? options.storage : typeof window !== "undefined" ? window.localStorage : null;
-	if (storage) try {
-		const fromStorage = normalizeLocale(storage.getItem(MAGRANA_LOCALE_STORAGE_KEY));
-		if (fromStorage) return fromStorage;
-	} catch {}
-	const fromUser = normalizeLocale(options?.userLocale);
-	if (fromUser) return fromUser;
-	const fromNav = normalizeLocale(options?.navigatorLang !== void 0 ? options.navigatorLang : typeof navigator !== "undefined" ? navigator.language : null);
-	if (fromNav) return fromNav;
-	return "es";
-}
-function interpolateMessage(template, params) {
-	if (!params) return template;
-	return template.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_, key) => {
-		const val = params[key];
-		return val !== void 0 && val !== null ? String(val) : "";
-	});
-}
-function resolveMessage(locale, key, dicts, params, fallbackText) {
-	const chain = locale === "va" ? [
-		"va",
-		"ca",
-		"es"
-	] : locale === "es" ? ["es"] : [locale, "es"];
-	for (const lang of chain) for (let i = dicts.length - 1; i >= 0; i--) {
-		const val = dicts[i]?.[lang]?.[key];
-		if (val !== void 0) return interpolateMessage(val, params);
-	}
-	return interpolateMessage(fallbackText ?? key, params);
-}
-function appendLangToUrl(url, locale) {
-	if (!url || !url.trim()) return url;
-	try {
-		const isAbsolute = /^https?:\/\//i.test(url);
-		const parsed = new URL(url, "https://magranaedu.com");
-		parsed.searchParams.set("lang", locale);
-		if (isAbsolute) return parsed.toString();
-		return `${parsed.pathname}${parsed.search}${parsed.hash}`;
-	} catch {
-		return `${url}${url.includes("?") ? "&" : "?"}lang=${encodeURIComponent(locale)}`;
-	}
-}
-function formatLocalizedDate(date, locale, options) {
-	const d = date instanceof Date ? date : new Date(date);
-	if (Number.isNaN(d.getTime())) return String(date);
-	const bcp47 = LOCALE_META[locale]?.bcp47 || "es-ES";
-	try {
-		return new Intl.DateTimeFormat(bcp47, options).format(d);
-	} catch {
-		return new Intl.DateTimeFormat(locale === "va" ? "ca-ES" : "es-ES", options).format(d);
-	}
-}
-//#endregion
-//#region src/i18n/MagranaI18nProvider.tsx
-var defaultT = (key, params, fallbackText) => resolveMessage("es", key, [COMMON_MESSAGES], params, fallbackText);
-var MagranaI18nContext = (0, react$1.createContext)({
-	locale: "es",
-	setLocale: () => {},
-	t: defaultT,
-	formatDate: (date, options) => formatLocalizedDate(date, "es", options),
-	withLang: (url) => appendLangToUrl(url, "es")
-});
-var MagranaI18nProvider = ({ children, appMessages, userLocale, initialLocale, onLocaleChange }) => {
-	const [locale, setLocaleState] = (0, react$1.useState)(() => initialLocale || "es");
-	(0, react$1.useEffect)(() => {
-		if (initialLocale) return;
-		const detected = detectInitialLocale({ userLocale });
-		setLocaleState(detected);
-		try {
-			window.localStorage.setItem(MAGRANA_LOCALE_STORAGE_KEY, detected);
-		} catch {}
-	}, [initialLocale, userLocale]);
-	(0, react$1.useEffect)(() => {
-		if (typeof document !== "undefined") document.documentElement.lang = LOCALE_META[locale]?.bcp47 || "es-ES";
-	}, [locale]);
-	(0, react$1.useEffect)(() => {
-		if (typeof window === "undefined") return;
-		const onStorage = (e) => {
-			if (e.key !== "magrana_locale") return;
-			const next = normalizeLocale(e.newValue);
-			if (next) setLocaleState(next);
-		};
-		window.addEventListener("storage", onStorage);
-		return () => window.removeEventListener("storage", onStorage);
-	}, []);
-	const setLocale = (0, react$1.useCallback)((next) => {
-		setLocaleState(next);
-		try {
-			if (typeof window !== "undefined") window.localStorage.setItem(MAGRANA_LOCALE_STORAGE_KEY, next);
-		} catch {}
-		onLocaleChange?.(next);
-	}, [onLocaleChange]);
-	const dicts = (0, react$1.useMemo)(() => appMessages ? [COMMON_MESSAGES, appMessages] : [COMMON_MESSAGES], [appMessages]);
-	const t = (0, react$1.useCallback)((key, params, fallbackText) => resolveMessage(locale, key, dicts, params, fallbackText), [locale, dicts]);
-	const formatDate = (0, react$1.useCallback)((date, options) => formatLocalizedDate(date, locale, options), [locale]);
-	const withLang = (0, react$1.useCallback)((url) => appendLangToUrl(url, locale), [locale]);
-	const value = (0, react$1.useMemo)(() => ({
-		locale,
-		setLocale,
-		t,
-		formatDate,
-		withLang
-	}), [
-		locale,
-		setLocale,
-		t,
-		formatDate,
-		withLang
-	]);
-	return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MagranaI18nContext.Provider, {
-		value,
-		children
-	});
-};
-function useMagranaI18n() {
-	return (0, react$1.useContext)(MagranaI18nContext);
-}
-//#endregion
-//#region src/i18n/LanguageSelector.tsx
-var LanguageSelector = ({ compact = false, align = "right", className = "" }) => {
-	const { locale, setLocale, t } = useMagranaI18n();
-	const [open, setOpen] = (0, react$1.useState)(false);
-	const rootRef = (0, react$1.useRef)(null);
-	(0, react$1.useEffect)(() => {
-		if (!open) return;
-		const onDocClick = (e) => {
-			if (rootRef.current && !rootRef.current.contains(e.target)) setOpen(false);
-		};
-		const onKeyDown = (e) => {
-			if (e.key === "Escape") setOpen(false);
-		};
-		document.addEventListener("mousedown", onDocClick);
-		document.addEventListener("keydown", onKeyDown);
-		return () => {
-			document.removeEventListener("mousedown", onDocClick);
-			document.removeEventListener("keydown", onKeyDown);
-		};
-	}, [open]);
-	const current = LOCALE_META[locale] || LOCALE_META.es;
-	const handleSelect = (next) => {
-		setLocale(next);
-		setOpen(false);
-	};
-	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-		ref: rootRef,
-		className,
-		style: {
-			position: "relative",
-			display: "inline-block"
-		},
-		children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
-			type: "button",
-			onClick: () => setOpen((v) => !v),
-			"aria-label": t("common.language"),
-			"aria-expanded": open,
-			"aria-haspopup": "listbox",
-			style: {
-				display: "inline-flex",
-				alignItems: "center",
-				gap: "6px",
-				padding: compact ? "6px 10px" : "7px 12px",
-				borderRadius: "9999px",
-				border: "1px solid rgba(148, 163, 184, 0.35)",
-				background: "rgba(15, 23, 42, 0.04)",
-				color: "inherit",
-				fontSize: "12px",
-				fontWeight: 700,
-				lineHeight: 1,
-				cursor: "pointer",
-				whiteSpace: "nowrap"
-			},
-			children: [
-				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("svg", {
-					width: "14",
-					height: "14",
-					viewBox: "0 0 24 24",
-					fill: "none",
-					stroke: "currentColor",
-					strokeWidth: "2",
-					strokeLinecap: "round",
-					strokeLinejoin: "round",
-					"aria-hidden": "true",
-					children: [
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
-							cx: "12",
-							cy: "12",
-							r: "10"
-						}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" }),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M2 12h20" })
-					]
-				}),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: compact ? current.shortLabel : current.label }),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("svg", {
-					width: "12",
-					height: "12",
-					viewBox: "0 0 24 24",
-					fill: "none",
-					stroke: "currentColor",
-					strokeWidth: "2.5",
-					strokeLinecap: "round",
-					strokeLinejoin: "round",
-					"aria-hidden": "true",
-					style: {
-						transform: open ? "rotate(180deg)" : "rotate(0deg)",
-						transition: "transform 150ms ease"
-					},
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "m6 9 6 6 6-6" })
-				})
-			]
-		}), open && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-			role: "listbox",
-			"aria-label": t("common.language"),
-			style: {
-				position: "absolute",
-				top: "calc(100% + 6px)",
-				...align === "right" ? { right: 0 } : { left: 0 },
-				minWidth: "154px",
-				padding: "5px",
-				borderRadius: "14px",
-				background: "#0f172a",
-				color: "#f8fafc",
-				border: "1px solid rgba(148, 163, 184, 0.22)",
-				boxShadow: "0 14px 32px rgba(15, 23, 42, 0.35)",
-				zIndex: 90
-			},
-			children: SUPPORTED_LOCALES.map((code) => {
-				const meta = LOCALE_META[code];
-				const active = code === locale;
-				return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
-					type: "button",
-					role: "option",
-					"aria-selected": active,
-					onClick: () => handleSelect(code),
-					style: {
-						width: "100%",
-						display: "flex",
-						alignItems: "center",
-						justifyContent: "space-between",
-						gap: "10px",
-						padding: "8px 10px",
-						borderRadius: "10px",
-						border: "none",
-						background: active ? "rgba(225, 29, 72, 0.22)" : "transparent",
-						color: active ? "#fda4af" : "#e2e8f0",
-						fontSize: "12.5px",
-						fontWeight: active ? 700 : 500,
-						cursor: "pointer",
-						textAlign: "left"
-					},
-					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: meta.label }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						style: {
-							fontSize: "10px",
-							fontWeight: 800,
-							opacity: active ? 1 : .55,
-							letterSpacing: "0.04em"
-						},
-						children: meta.shortLabel
-					})]
-				}, code);
-			})
-		})]
-	});
-};
-//#endregion
-//#region src/i18n/curricularGlossary.ts
-var es = {
-	learningOutcome: "Resultado de Aprendizaje",
-	learningOutcomes: "Resultados de Aprendizaje",
-	learningOutcomeAbbr: "RA",
-	evaluationCriterion: "Criterio de Evaluación",
-	evaluationCriteria: "Criterios de Evaluación",
-	evaluationCriterionAbbr: "CE",
-	specificCompetence: "Competencia Específica",
-	specificCompetences: "Competencias Específicas",
-	term: "Trimestre",
-	evaluationPeriod: "Evaluación",
-	academicYear: "Curso Académico",
-	subject: "Asignatura",
-	group: "Grupo",
-	rubric: "Rúbrica",
-	rubrics: "Rúbricas",
-	grade: "Calificación",
-	grades: "Calificaciones",
-	average: "Media",
-	passed: "Aprobado",
-	failed: "Suspenso",
-	recovery: "Recuperación",
-	attendance: "Asistencia",
-	present: "Presente",
-	unjustifiedAbsence: "Falta injustificada",
-	justifiedAbsence: "Falta justificada",
-	late: "Retraso",
-	incident: "Incidencia",
-	positive: "Positivo",
-	classroomDiary: "Diario de aula",
-	student: "Alumno/a",
-	students: "Alumnado",
-	teacher: "Docente"
-};
-var ca = {
-	learningOutcome: "Resultat d'Aprenentatge",
-	learningOutcomes: "Resultats d'Aprenentatge",
-	learningOutcomeAbbr: "RA",
-	evaluationCriterion: "Criteri d'Avaluació",
-	evaluationCriteria: "Criteris d'Avaluació",
-	evaluationCriterionAbbr: "CA",
-	specificCompetence: "Competència Específica",
-	specificCompetences: "Competències Específiques",
-	term: "Trimestre",
-	evaluationPeriod: "Avaluació",
-	academicYear: "Curs Acadèmic",
-	subject: "Matèria / Mòdul",
-	group: "Grup",
-	rubric: "Rúbrica",
-	rubrics: "Rúbriques",
-	grade: "Qualificació",
-	grades: "Qualificacions",
-	average: "Mitjana",
-	passed: "Aprovat",
-	failed: "Suspès",
-	recovery: "Recuperació",
-	attendance: "Assistència",
-	present: "Present",
-	unjustifiedAbsence: "Falta injustificada",
-	justifiedAbsence: "Falta justificada",
-	late: "Retard",
-	incident: "Incidència",
-	positive: "Positiu",
-	classroomDiary: "Diari d'aula",
-	student: "Alumne/a",
-	students: "Alumnat",
-	teacher: "Docent"
-};
-var CURRICULAR_GLOSSARY = {
-	es,
-	ca,
-	va: {
-		...ca,
-		failed: "Suspés",
-		subject: "Assignatura / Mòdul"
-	},
-	gl: {
-		learningOutcome: "Resultado de Aprendizaxe",
-		learningOutcomes: "Resultados de Aprendizaxe",
-		learningOutcomeAbbr: "RA",
-		evaluationCriterion: "Criterio de Avaliación",
-		evaluationCriteria: "Criterios de Avaliación",
-		evaluationCriterionAbbr: "CA",
-		specificCompetence: "Competencia Específica",
-		specificCompetences: "Competencias Específicas",
-		term: "Trimestre",
-		evaluationPeriod: "Avaliación",
-		academicYear: "Curso Académico",
-		subject: "Materia / Módulo",
-		group: "Grupo",
-		rubric: "Rúbrica",
-		rubrics: "Rúbricas",
-		grade: "Cualificación",
-		grades: "Cualificacións",
-		average: "Media",
-		passed: "Aprobado",
-		failed: "Suspenso",
-		recovery: "Recuperación",
-		attendance: "Asistencia",
-		present: "Presente",
-		unjustifiedAbsence: "Falta inxustificada",
-		justifiedAbsence: "Falta xustificada",
-		late: "Atraso",
-		incident: "Incidencia",
-		positive: "Positivo",
-		classroomDiary: "Diario de aula",
-		student: "Alumno/a",
-		students: "Alumnado",
-		teacher: "Docente"
-	},
-	eu: {
-		learningOutcome: "Ikaskuntza-emaitza",
-		learningOutcomes: "Ikaskuntza-emaitzak",
-		learningOutcomeAbbr: "IE",
-		evaluationCriterion: "Ebaluazio-irizpidea",
-		evaluationCriteria: "Ebaluazio-irizpideak",
-		evaluationCriterionAbbr: "EI",
-		specificCompetence: "Konpetentzia Espezifikoa",
-		specificCompetences: "Konpetentzia Espezifikoak",
-		term: "Hiruhilekoa",
-		evaluationPeriod: "Ebaluazioa",
-		academicYear: "Ikasturtea",
-		subject: "Ikasgaia / Modulua",
-		group: "Taldea",
-		rubric: "Errubrika",
-		rubrics: "Errubrikak",
-		grade: "Kalifikazioa",
-		grades: "Kalifikazioak",
-		average: "Batez bestekoa",
-		passed: "Gainditua",
-		failed: "Gainditu gabea",
-		recovery: "Berreskurapena",
-		attendance: "Asistentzia",
-		present: "Bertaratua",
-		unjustifiedAbsence: "Justifikatu gabeko falta",
-		justifiedAbsence: "Justifikatutako falta",
-		late: "Atzerapena",
-		incident: "Gertakaria",
-		positive: "Positiboa",
-		classroomDiary: "Gelako egunkaria",
-		student: "Ikaslea",
-		students: "Ikasleak",
-		teacher: "Irakaslea"
-	}
-};
-function getCurricularGlossary(locale = "es") {
-	return CURRICULAR_GLOSSARY[locale] || CURRICULAR_GLOSSARY.es;
-}
-/**
-* Validates that every key in `es` exists and is non-empty in `ca`, `gl`, `eu`,
-* and that any key overridden in `va` is a valid key from `es`.
-*/
-function checkLocaleDictionaries(dictionaries) {
-	const issues = [];
-	const esDict = dictionaries.es || {};
-	const esKeys = Object.keys(esDict);
-	const esKeySet = new Set(esKeys);
-	for (const loc of [
-		"ca",
-		"gl",
-		"eu"
-	]) {
-		const dict = dictionaries[loc] || {};
-		for (const key of esKeys) {
-			const val = dict[key];
-			if (val === void 0) issues.push({
-				locale: loc,
-				key,
-				reason: "missing"
-			});
-			else if (!val.trim()) issues.push({
-				locale: loc,
-				key,
-				reason: "empty"
-			});
-		}
-	}
-	const vaDict = dictionaries.va || {};
-	for (const [key, val] of Object.entries(vaDict)) if (!esKeySet.has(key)) issues.push({
-		locale: "va",
-		key,
-		reason: "unknown_override"
-	});
-	else if (!val.trim()) issues.push({
-		locale: "va",
-		key,
-		reason: "empty"
-	});
-	return issues;
-}
-//#endregion
 exports.AppSettingsModal = AppSettingsModal;
 exports.AutoUpdateNotifier = AutoUpdateNotifier;
 exports.Badge = Badge;
@@ -10005,6 +10152,7 @@ exports.resolveTopicActivityWeights = require_transversal.resolveTopicActivityWe
 exports.safeAsync = safeAsync;
 exports.shuffleArray = shuffleArray;
 exports.stripAccents = stripAccents;
+exports.useBlockCopyPaste = useBlockCopyPaste;
 exports.useCountdown = useCountdown;
 exports.useMagranaI18n = useMagranaI18n;
 
