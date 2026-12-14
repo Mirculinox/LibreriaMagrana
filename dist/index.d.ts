@@ -139,6 +139,12 @@ declare interface CardProps extends default_2.HTMLAttributes<HTMLDivElement> {
     children: default_2.ReactNode;
 }
 
+/**
+ * Validates that every key in `es` exists and is non-empty in `ca`, `gl`, `eu`,
+ * and that any key overridden in `va` is a valid key from `es`.
+ */
+export declare function checkLocaleDictionaries(dictionaries: LocaleDictionaries): DictionaryCheckIssue[];
+
 export declare const COMMON_MESSAGES: LocaleDictionaries;
 
 export declare const ConfirmDialog: default_2.FC<ConfirmDialogProps>;
@@ -166,6 +172,43 @@ export declare interface CountdownBadgeProps {
     dangerThreshold?: number;
 }
 
+export declare const CURRICULAR_GLOSSARY: Record<MagranaLocale, CurricularGlossary>;
+
+export declare interface CurricularGlossary {
+    learningOutcome: string;
+    learningOutcomes: string;
+    learningOutcomeAbbr: string;
+    evaluationCriterion: string;
+    evaluationCriteria: string;
+    evaluationCriterionAbbr: string;
+    specificCompetence: string;
+    specificCompetences: string;
+    term: string;
+    evaluationPeriod: string;
+    academicYear: string;
+    subject: string;
+    group: string;
+    rubric: string;
+    rubrics: string;
+    grade: string;
+    grades: string;
+    average: string;
+    passed: string;
+    failed: string;
+    recovery: string;
+    attendance: string;
+    present: string;
+    unjustifiedAbsence: string;
+    justifiedAbsence: string;
+    late: string;
+    incident: string;
+    positive: string;
+    classroomDiary: string;
+    student: string;
+    students: string;
+    teacher: string;
+}
+
 /**
  * Decodifica el payload de un JWT (por ejemplo tokens LTI 1.3) de forma segura en navegador o Node.
  */
@@ -190,6 +233,12 @@ export declare function detectInitialLocale(options?: {
 
 /** Barajado Fisher-Yates determinista con semilla string (ideal para opciones que no deben moverse al re-renderizar). */
 export declare function deterministicShuffle<T>(items: readonly T[], seedStr: string): T[];
+
+export declare interface DictionaryCheckIssue {
+    locale: MagranaLocale;
+    key: string;
+    reason: 'missing' | 'empty' | 'unknown_override';
+}
 
 /**
  * Actividad de Arrastrar y Soltar.
@@ -443,6 +492,8 @@ export declare function generateJoinCode(length?: number): string;
  * Conserva SIEMPRE cualquier RA marcado explícitamente en `act.raIds` aunque `ceIds` solo cubra una parte.
  */
 export declare function getActivityUnitShares(act: SharedTransversalActivity, validUnitIds: Set<string>, criteriaById: Map<string, SharedTransversalCriterion>): Record<string, number>;
+
+export declare function getCurricularGlossary(locale?: MagranaLocale): CurricularGlossary;
 
 /**
  * Extrae un mensaje legible y seguro desde cualquier valor lanzado como error.

@@ -9728,11 +9728,204 @@ var LanguageSelector = ({ compact = false, align = "right", className = "" }) =>
 	});
 };
 //#endregion
+//#region src/i18n/curricularGlossary.ts
+var es = {
+	learningOutcome: "Resultado de Aprendizaje",
+	learningOutcomes: "Resultados de Aprendizaje",
+	learningOutcomeAbbr: "RA",
+	evaluationCriterion: "Criterio de Evaluación",
+	evaluationCriteria: "Criterios de Evaluación",
+	evaluationCriterionAbbr: "CE",
+	specificCompetence: "Competencia Específica",
+	specificCompetences: "Competencias Específicas",
+	term: "Trimestre",
+	evaluationPeriod: "Evaluación",
+	academicYear: "Curso Académico",
+	subject: "Asignatura",
+	group: "Grupo",
+	rubric: "Rúbrica",
+	rubrics: "Rúbricas",
+	grade: "Calificación",
+	grades: "Calificaciones",
+	average: "Media",
+	passed: "Aprobado",
+	failed: "Suspenso",
+	recovery: "Recuperación",
+	attendance: "Asistencia",
+	present: "Presente",
+	unjustifiedAbsence: "Falta injustificada",
+	justifiedAbsence: "Falta justificada",
+	late: "Retraso",
+	incident: "Incidencia",
+	positive: "Positivo",
+	classroomDiary: "Diario de aula",
+	student: "Alumno/a",
+	students: "Alumnado",
+	teacher: "Docente"
+};
+var ca = {
+	learningOutcome: "Resultat d'Aprenentatge",
+	learningOutcomes: "Resultats d'Aprenentatge",
+	learningOutcomeAbbr: "RA",
+	evaluationCriterion: "Criteri d'Avaluació",
+	evaluationCriteria: "Criteris d'Avaluació",
+	evaluationCriterionAbbr: "CA",
+	specificCompetence: "Competència Específica",
+	specificCompetences: "Competències Específiques",
+	term: "Trimestre",
+	evaluationPeriod: "Avaluació",
+	academicYear: "Curs Acadèmic",
+	subject: "Matèria / Mòdul",
+	group: "Grup",
+	rubric: "Rúbrica",
+	rubrics: "Rúbriques",
+	grade: "Qualificació",
+	grades: "Qualificacions",
+	average: "Mitjana",
+	passed: "Aprovat",
+	failed: "Suspès",
+	recovery: "Recuperació",
+	attendance: "Assistència",
+	present: "Present",
+	unjustifiedAbsence: "Falta injustificada",
+	justifiedAbsence: "Falta justificada",
+	late: "Retard",
+	incident: "Incidència",
+	positive: "Positiu",
+	classroomDiary: "Diari d'aula",
+	student: "Alumne/a",
+	students: "Alumnat",
+	teacher: "Docent"
+};
+var CURRICULAR_GLOSSARY = {
+	es,
+	ca,
+	va: {
+		...ca,
+		failed: "Suspés",
+		subject: "Assignatura / Mòdul"
+	},
+	gl: {
+		learningOutcome: "Resultado de Aprendizaxe",
+		learningOutcomes: "Resultados de Aprendizaxe",
+		learningOutcomeAbbr: "RA",
+		evaluationCriterion: "Criterio de Avaliación",
+		evaluationCriteria: "Criterios de Avaliación",
+		evaluationCriterionAbbr: "CA",
+		specificCompetence: "Competencia Específica",
+		specificCompetences: "Competencias Específicas",
+		term: "Trimestre",
+		evaluationPeriod: "Avaliación",
+		academicYear: "Curso Académico",
+		subject: "Materia / Módulo",
+		group: "Grupo",
+		rubric: "Rúbrica",
+		rubrics: "Rúbricas",
+		grade: "Cualificación",
+		grades: "Cualificacións",
+		average: "Media",
+		passed: "Aprobado",
+		failed: "Suspenso",
+		recovery: "Recuperación",
+		attendance: "Asistencia",
+		present: "Presente",
+		unjustifiedAbsence: "Falta inxustificada",
+		justifiedAbsence: "Falta xustificada",
+		late: "Atraso",
+		incident: "Incidencia",
+		positive: "Positivo",
+		classroomDiary: "Diario de aula",
+		student: "Alumno/a",
+		students: "Alumnado",
+		teacher: "Docente"
+	},
+	eu: {
+		learningOutcome: "Ikaskuntza-emaitza",
+		learningOutcomes: "Ikaskuntza-emaitzak",
+		learningOutcomeAbbr: "IE",
+		evaluationCriterion: "Ebaluazio-irizpidea",
+		evaluationCriteria: "Ebaluazio-irizpideak",
+		evaluationCriterionAbbr: "EI",
+		specificCompetence: "Konpetentzia Espezifikoa",
+		specificCompetences: "Konpetentzia Espezifikoak",
+		term: "Hiruhilekoa",
+		evaluationPeriod: "Ebaluazioa",
+		academicYear: "Ikasturtea",
+		subject: "Ikasgaia / Modulua",
+		group: "Taldea",
+		rubric: "Errubrika",
+		rubrics: "Errubrikak",
+		grade: "Kalifikazioa",
+		grades: "Kalifikazioak",
+		average: "Batez bestekoa",
+		passed: "Gainditua",
+		failed: "Gainditu gabea",
+		recovery: "Berreskurapena",
+		attendance: "Asistentzia",
+		present: "Bertaratua",
+		unjustifiedAbsence: "Justifikatu gabeko falta",
+		justifiedAbsence: "Justifikatutako falta",
+		late: "Atzerapena",
+		incident: "Gertakaria",
+		positive: "Positiboa",
+		classroomDiary: "Gelako egunkaria",
+		student: "Ikaslea",
+		students: "Ikasleak",
+		teacher: "Irakaslea"
+	}
+};
+function getCurricularGlossary(locale = "es") {
+	return CURRICULAR_GLOSSARY[locale] || CURRICULAR_GLOSSARY.es;
+}
+/**
+* Validates that every key in `es` exists and is non-empty in `ca`, `gl`, `eu`,
+* and that any key overridden in `va` is a valid key from `es`.
+*/
+function checkLocaleDictionaries(dictionaries) {
+	const issues = [];
+	const esDict = dictionaries.es || {};
+	const esKeys = Object.keys(esDict);
+	const esKeySet = new Set(esKeys);
+	for (const loc of [
+		"ca",
+		"gl",
+		"eu"
+	]) {
+		const dict = dictionaries[loc] || {};
+		for (const key of esKeys) {
+			const val = dict[key];
+			if (val === void 0) issues.push({
+				locale: loc,
+				key,
+				reason: "missing"
+			});
+			else if (!val.trim()) issues.push({
+				locale: loc,
+				key,
+				reason: "empty"
+			});
+		}
+	}
+	const vaDict = dictionaries.va || {};
+	for (const [key, val] of Object.entries(vaDict)) if (!esKeySet.has(key)) issues.push({
+		locale: "va",
+		key,
+		reason: "unknown_override"
+	});
+	else if (!val.trim()) issues.push({
+		locale: "va",
+		key,
+		reason: "empty"
+	});
+	return issues;
+}
+//#endregion
 exports.AppSettingsModal = AppSettingsModal;
 exports.AutoUpdateNotifier = AutoUpdateNotifier;
 exports.Badge = Badge;
 exports.Button = Button;
 exports.COMMON_MESSAGES = COMMON_MESSAGES;
+exports.CURRICULAR_GLOSSARY = CURRICULAR_GLOSSARY;
 exports.Card = Card;
 exports.ConfirmDialog = ConfirmDialog;
 exports.CountdownBadge = CountdownBadge;
@@ -9768,6 +9961,7 @@ exports.appendLangToUrl = appendLangToUrl;
 exports.buildQrCodeUrl = buildQrCodeUrl;
 exports.calculateGamifiedScore = calculateGamifiedScore;
 exports.calculateWeightedScore = calculateWeightedScore;
+exports.checkLocaleDictionaries = checkLocaleDictionaries;
 exports.copyToClipboard = copyToClipboard;
 exports.decodeJwtPayload = decodeJwtPayload;
 exports.detectInitialLocale = detectInitialLocale;
@@ -9784,6 +9978,7 @@ exports.formatShortEsDate = formatShortEsDate;
 exports.formatTimeMMSS = formatTimeMMSS;
 exports.generateJoinCode = generateJoinCode;
 exports.getActivityUnitShares = require_transversal.getActivityUnitShares;
+exports.getCurricularGlossary = getCurricularGlossary;
 exports.getErrorMessage = getErrorMessage;
 exports.getPendingOfflineSubmissions = getPendingOfflineSubmissions;
 exports.getYouTubeEmbedUrl = getYouTubeEmbedUrl;
