@@ -164,6 +164,9 @@ export {
   MagranaI18nProvider,
   useMagranaI18n,
   LanguageSelector,
+  CURRICULAR_GLOSSARY,
+  getCurricularGlossary,
+  checkLocaleDictionaries,
 } from './i18n';
 export type {
   MagranaLocale,
@@ -173,4 +176,6 @@ export type {
   MagranaI18nContextValue,
   MagranaI18nProviderProps,
   LanguageSelectorProps,
+  CurricularGlossary,
+  DictionaryCheckIssue,
 } from './i18n';

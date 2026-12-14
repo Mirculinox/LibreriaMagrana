@@ -1,9 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import {
   COMMON_MESSAGES,
+  CURRICULAR_GLOSSARY,
   SUPPORTED_LOCALES,
   appendLangToUrl,
+  checkLocaleDictionaries,
   detectInitialLocale,
+  getCurricularGlossary,
   normalizeLocale,
   resolveMessage,
 } from './index';
@@ -70,5 +73,35 @@ describe('@magrana/ui i18n', () => {
       'https://magrana-colab.vercel.app/join?pin=123456&lang=eu'
     );
     expect(appendLangToUrl('/login', 'va')).toBe('/login?lang=va');
+  });
+
+  it('exposes complete official curricular glossary in all 5 languages', () => {
+    const esKeys = Object.keys(CURRICULAR_GLOSSARY.es) as Array<keyof typeof CURRICULAR_GLOSSARY.es>;
+    for (const loc of SUPPORTED_LOCALES) {
+      const g = getCurricularGlossary(loc);
+      for (const k of esKeys) {
+        expect(g[k].trim().length).toBeGreaterThan(0);
+      }
+    }
+    expect(getCurricularGlossary('ca').learningOutcome).toBe("Resultat d'Aprenentatge");
+    expect(getCurricularGlossary('va').failed).toBe('Suspés');
+    expect(getCurricularGlossary('gl').evaluationCriterion).toBe('Criterio de Avaliación');
+    expect(getCurricularGlossary('eu').learningOutcome).toBe('Ikaskuntza-emaitza');
+  });
+
+  it('checkLocaleDictionaries validates COMMON_MESSAGES cleanly and flags missing keys', () => {
+    expect(checkLocaleDictionaries(COMMON_MESSAGES)).toEqual([]);
+    const issues = checkLocaleDictionaries({
+      es: { hello: 'Hola', bye: 'Adiós' },
+      ca: { hello: 'Hola' },
+      va: { unknownKey: 'X' },
+      gl: { hello: 'Ola', bye: '' },
+      eu: { hello: 'Kaixo', bye: 'Agur' },
+    });
+    expect(issues).toEqual([
+      { locale: 'ca', key: 'bye', reason: 'missing' },
+      { locale: 'gl', key: 'bye', reason: 'empty' },
+      { locale: 'va', key: 'unknownKey', reason: 'unknown_override' },
+    ]);
   });
 });

@@ -15,3 +15,10 @@ export {
   type MagranaI18nProviderProps,
 } from './MagranaI18nProvider';
 export { LanguageSelector, type LanguageSelectorProps } from './LanguageSelector';
+export {
+  CURRICULAR_GLOSSARY,
+  getCurricularGlossary,
+  checkLocaleDictionaries,
+  type CurricularGlossary,
+  type DictionaryCheckIssue,
+} from './curricularGlossary';
