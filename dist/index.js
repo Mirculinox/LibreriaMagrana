@@ -7793,9 +7793,12 @@ var MagranaI18nContext = createContext({
 });
 var MagranaI18nProvider = ({ children, appMessages, userLocale, initialLocale, onLocaleChange }) => {
 	const [locale, setLocaleState] = useState(() => initialLocale || "es");
+	const localeRef = useRef(locale);
+	localeRef.current = locale;
 	useEffect(() => {
 		if (initialLocale) return;
 		const detected = detectInitialLocale({ userLocale });
+		localeRef.current = detected;
 		setLocaleState(detected);
 		try {
 			window.localStorage.setItem(MAGRANA_LOCALE_STORAGE_KEY, detected);
@@ -7809,12 +7812,17 @@ var MagranaI18nProvider = ({ children, appMessages, userLocale, initialLocale, o
 		const onStorage = (e) => {
 			if (e.key !== "magrana_locale") return;
 			const next = normalizeLocale(e.newValue);
-			if (next) setLocaleState(next);
+			if (next && next !== localeRef.current) {
+				localeRef.current = next;
+				setLocaleState(next);
+			}
 		};
 		window.addEventListener("storage", onStorage);
 		return () => window.removeEventListener("storage", onStorage);
 	}, []);
 	const setLocale = useCallback((next) => {
+		if (next === localeRef.current) return;
+		localeRef.current = next;
 		setLocaleState(next);
 		try {
 			if (typeof window !== "undefined") window.localStorage.setItem(MAGRANA_LOCALE_STORAGE_KEY, next);

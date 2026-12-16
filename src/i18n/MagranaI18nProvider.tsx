@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { COMMON_MESSAGES } from './commonMessages';
 import { appendLangToUrl, detectInitialLocale, formatLocalizedDate, normalizeLocale, resolveMessage } from './i18nCore';
 import {
@@ -49,11 +49,14 @@ export const MagranaI18nProvider: React.FC<MagranaI18nProviderProps> = ({
   onLocaleChange,
 }) => {
   const [locale, setLocaleState] = useState<MagranaLocale>(() => initialLocale || 'es');
+  const localeRef = useRef<MagranaLocale>(locale);
+  localeRef.current = locale;
 
   // Hidratar idioma en cliente sin causar mismatch SSR en Next.js
   useEffect(() => {
     if (initialLocale) return;
     const detected = detectInitialLocale({ userLocale });
+    localeRef.current = detected;
     setLocaleState(detected);
     try {
       window.localStorage.setItem(MAGRANA_LOCALE_STORAGE_KEY, detected);
@@ -75,7 +78,10 @@ export const MagranaI18nProvider: React.FC<MagranaI18nProviderProps> = ({
     const onStorage = (e: StorageEvent) => {
       if (e.key !== MAGRANA_LOCALE_STORAGE_KEY) return;
       const next = normalizeLocale(e.newValue);
-      if (next) setLocaleState(next);
+      if (next && next !== localeRef.current) {
+        localeRef.current = next;
+        setLocaleState(next);
+      }
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
@@ -83,6 +89,9 @@ export const MagranaI18nProvider: React.FC<MagranaI18nProviderProps> = ({
 
   const setLocale = useCallback(
     (next: MagranaLocale) => {
+      // Evitar re-emisiones y bucles infinitos de postMessage cuando el idioma ya coincide
+      if (next === localeRef.current) return;
+      localeRef.current = next;
       setLocaleState(next);
       try {
         if (typeof window !== 'undefined') {
