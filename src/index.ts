@@ -16,6 +16,7 @@ export { EcosystemSwitcher }       from './components/EcosystemSwitcher/Ecosyste
 export { MagranaErrorBoundary }    from './components/MagranaErrorBoundary/MagranaErrorBoundary';
 export { AutoUpdateNotifier }      from './components/AutoUpdateNotifier/AutoUpdateNotifier';
 export { EmptyState }              from './components/EmptyState/EmptyState';
+export { TutorialVideoModal }      from './components/TutorialVideoModal/TutorialVideoModal';
 
 export type { SidebarProfileButtonProps }                  from './components/SidebarProfileButton/SidebarProfileButton';
 export type { AppSettingsModalProps, AppSettingsExtraItem } from './components/AppSettingsModal/AppSettingsModal';
@@ -25,6 +26,7 @@ export type { EcosystemSwitcherProps, EcosystemAppLink }   from './components/Ec
 export type { MagranaErrorBoundaryProps }                  from './components/MagranaErrorBoundary/MagranaErrorBoundary';
 export type { AutoUpdateNotifierProps }                    from './components/AutoUpdateNotifier/AutoUpdateNotifier';
 export type { EmptyStateProps }                            from './components/EmptyState/EmptyState';
+export type { TutorialVideoModalProps, TutorialVideoItem } from './components/TutorialVideoModal/TutorialVideoModal';
 
 // ─── Componentes Comunes de Exámenes, Cuestionarios y Salas ──────────────────
 export { QuizOptionButton }        from './components/Quiz/QuizOptionButton';
@@ -53,7 +55,14 @@ export { shuffleArray, resolveImageUrl, isPinCorrect } from './activities/utils'
 export { getErrorMessage, safeAsync, lazyRetry }     from './utils/errorHandling';
 export type { SafeResult, SafeResultOk, SafeResultErr } from './utils/errorHandling';
 
-export { isYouTubeUrl, getYouTubeEmbedUrl, buildQrCodeUrl } from './utils/media';
+export {
+  isYouTubeUrl,
+  extractYouTubeId,
+  getYouTubeEmbedUrl,
+  getYouTubeNoCookieEmbedUrl,
+  buildQrCodeUrl,
+} from './utils/media';
+export type { YouTubeEmbedOptions } from './utils/media';
 
 export {
   decodeJwtPayload,

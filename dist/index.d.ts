@@ -473,6 +473,13 @@ export declare function evaluateMatchingAnswer(pairs: MatchingPair[], studentAns
 export declare function evaluateMultipleChoice(studentAnswer: string | number | null | undefined, correctAnswer: string | number | null | undefined, options?: string[]): boolean;
 
 /**
+ * Extrae el ID de vídeo de 11 caracteres desde cualquier formato de URL de YouTube
+ * (watch, youtu.be, shorts, live, embed, youtube-nocookie) o desde un ID directo.
+ * Devuelve '' si no es un enlace o ID de YouTube válido.
+ */
+export declare function extractYouTubeId(urlOrId?: string | null): string;
+
+/**
  * Intenta reenviar todas las entregas pendientes de un namespace usando el callback `deliver`.
  * Devuelve cuántas se entregaron con éxito y cuántas siguen pendientes.
  */
@@ -517,6 +524,12 @@ export declare function getPendingOfflineSubmissions<TPayload>(namespace: string
  * a una URL de embed lista para iframe, con soporte opcional de inicio y fin en segundos.
  */
 export declare function getYouTubeEmbedUrl(url?: string | null, start?: number | string | null, end?: number | string | null): string;
+
+/**
+ * Genera una URL de embed de YouTube con dominio privado (`youtube-nocookie.com`)
+ * lista para incrustar en un iframe sin cookies de seguimiento.
+ */
+export declare function getYouTubeNoCookieEmbedUrl(urlOrId?: string | null, options?: YouTubeEmbedOptions): string;
 
 /**
  * Actividad de Mapa de Calor.
@@ -992,6 +1005,32 @@ export declare const SUPPORTED_LOCALES: MagranaLocale[];
 
 export declare type TranslationDictionary = Record<string, string>;
 
+export declare interface TutorialVideoItem {
+    slug: string;
+    title: string;
+    description?: string;
+    duration_label?: string;
+    app?: string;
+    section?: string;
+    role?: 'teacher' | 'student' | 'all';
+    youtube_url_es?: string;
+    youtube_url_ca?: string;
+    is_published?: boolean;
+    sort_order?: number;
+}
+
+export declare const TutorialVideoModal: default_2.FC<TutorialVideoModalProps>;
+
+export declare interface TutorialVideoModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    tutorials: TutorialVideoItem[];
+    initialSlug?: string;
+    locale?: string;
+    sectionTitle?: string;
+    portalTutorialsUrl?: string;
+}
+
 /**
  * Blocks copy, cut, paste (keyboard, context menu, mobile keyboard `beforeinput`, and external drag-drop)
  * on student activity screens so students must read and write answers themselves.
@@ -1023,6 +1062,14 @@ export declare interface WrittenAnswerInputProps {
     maxLength?: number;
     disabled?: boolean;
     rows?: number;
+}
+
+export declare interface YouTubeEmbedOptions {
+    autoplay?: boolean;
+    start?: number | string | null;
+    end?: number | string | null;
+    hl?: string | null;
+    nocookie?: boolean;
 }
 
 export { }

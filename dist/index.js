@@ -1518,6 +1518,503 @@ var EmptyState = ({ icon, title, description, action }) => {
 	});
 };
 //#endregion
+//#region src/utils/media.ts
+/**
+* Comprueba si una URL corresponde a YouTube.
+*/
+function isYouTubeUrl(url) {
+	if (!url) return false;
+	return /(?:youtube\.com|youtube-nocookie\.com|youtu\.be)/i.test(url);
+}
+var YOUTUBE_ID_REGEX = /^[A-Za-z0-9_-]{11}$/;
+/**
+* Extrae el ID de vídeo de 11 caracteres desde cualquier formato de URL de YouTube
+* (watch, youtu.be, shorts, live, embed, youtube-nocookie) o desde un ID directo.
+* Devuelve '' si no es un enlace o ID de YouTube válido.
+*/
+function extractYouTubeId(urlOrId) {
+	if (!urlOrId) return "";
+	const trimmed = urlOrId.trim();
+	if (!trimmed) return "";
+	if (YOUTUBE_ID_REGEX.test(trimmed)) return trimmed;
+	let candidate = "";
+	try {
+		const parsed = new URL(trimmed.startsWith("http") ? trimmed : `https://${trimmed}`);
+		const host = parsed.hostname.toLowerCase();
+		if (!(host === "youtu.be" || host.endsWith(".youtu.be") || host === "youtube.com" || host.endsWith(".youtube.com") || host === "youtube-nocookie.com" || host.endsWith(".youtube-nocookie.com"))) return "";
+		if (host === "youtu.be" || host.endsWith(".youtu.be")) candidate = parsed.pathname.split("/").filter(Boolean)[0] || "";
+		else if (parsed.pathname.startsWith("/embed/")) candidate = parsed.pathname.split("/embed/")[1]?.split("/")[0] || "";
+		else if (parsed.pathname.startsWith("/shorts/")) candidate = parsed.pathname.split("/shorts/")[1]?.split("/")[0] || "";
+		else if (parsed.pathname.startsWith("/live/")) candidate = parsed.pathname.split("/live/")[1]?.split("/")[0] || "";
+		else if (parsed.searchParams.get("v")) candidate = parsed.searchParams.get("v") || "";
+	} catch {
+		return "";
+	}
+	return YOUTUBE_ID_REGEX.test(candidate) ? candidate : "";
+}
+/**
+* Genera una URL de embed de YouTube con dominio privado (`youtube-nocookie.com`)
+* lista para incrustar en un iframe sin cookies de seguimiento.
+*/
+function getYouTubeNoCookieEmbedUrl(urlOrId, options = {}) {
+	const videoId = extractYouTubeId(urlOrId);
+	if (!videoId) return "";
+	const host = options.nocookie === false ? "www.youtube.com" : "www.youtube-nocookie.com";
+	const params = new URLSearchParams({
+		rel: "0",
+		modestbranding: "1"
+	});
+	if (options.autoplay) params.set("autoplay", "1");
+	if (options.hl && options.hl.trim()) params.set("hl", options.hl.trim().slice(0, 5));
+	const startSec = options.start !== void 0 && options.start !== null && options.start !== "" ? Number(options.start) : NaN;
+	const endSec = options.end !== void 0 && options.end !== null && options.end !== "" ? Number(options.end) : NaN;
+	if (!Number.isNaN(startSec) && startSec >= 0) params.set("start", String(Math.floor(startSec)));
+	if (!Number.isNaN(endSec) && endSec > 0) params.set("end", String(Math.floor(endSec)));
+	return `https://${host}/embed/${videoId}?${params.toString()}`;
+}
+/**
+* Convierte cualquier enlace de YouTube (watch, youtu.be, shorts, embed o ID directo)
+* a una URL de embed lista para iframe, con soporte opcional de inicio y fin en segundos.
+*/
+function getYouTubeEmbedUrl(url, start, end) {
+	if (!url) return "";
+	let videoId = extractYouTubeId(url);
+	if (!videoId) if (url.includes("youtu.be/")) videoId = url.split("youtu.be/")[1].split(/[?#]/)[0];
+	else if (url.includes("youtube.com/shorts/")) videoId = url.split("youtube.com/shorts/")[1].split(/[?#]/)[0];
+	else if (url.includes("youtube.com/embed/")) videoId = url.split("youtube.com/embed/")[1].split(/[?#]/)[0];
+	else if (url.includes("v=")) videoId = url.split("v=")[1].split(/[&?#]/)[0];
+	else videoId = url.trim();
+	if (!videoId) return "";
+	let embedUrl = `https://www.youtube.com/embed/${videoId}?rel=0`;
+	const startSec = start !== void 0 && start !== null && start !== "" ? Number(start) : NaN;
+	const endSec = end !== void 0 && end !== null && end !== "" ? Number(end) : NaN;
+	if (!Number.isNaN(startSec) && startSec >= 0) embedUrl += `&start=${Math.floor(startSec)}`;
+	if (!Number.isNaN(endSec) && endSec > 0) embedUrl += `&end=${Math.floor(endSec)}`;
+	return embedUrl;
+}
+/**
+* Genera la URL de un código QR para compartir enlaces de salas/actividades.
+*/
+function buildQrCodeUrl(targetUrl, size = 240, margin = 1) {
+	return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(targetUrl)}&margin=${margin}`;
+}
+//#endregion
+//#region src/components/TutorialVideoModal/TutorialVideoModal.tsx
+var TutorialVideoModal = ({ isOpen, onClose, tutorials, initialSlug, locale = "es", sectionTitle, portalTutorialsUrl = "https://magranaedu.com/dashboard/tutorials" }) => {
+	const defaultLang = locale === "ca" || locale === "va" ? "ca" : "es";
+	const [selectedSlug, setSelectedSlug] = useState(initialSlug || tutorials[0]?.slug || "");
+	const [videoLang, setVideoLang] = useState(defaultLang);
+	useEffect(() => {
+		if (!isOpen) return;
+		setVideoLang(defaultLang);
+		if (initialSlug && tutorials.some((t) => t.slug === initialSlug)) setSelectedSlug(initialSlug);
+		else if (tutorials[0]?.slug) setSelectedSlug(tutorials[0].slug);
+	}, [
+		isOpen,
+		initialSlug,
+		tutorials,
+		defaultLang
+	]);
+	useEffect(() => {
+		if (!isOpen) return;
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") onClose();
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, [isOpen, onClose]);
+	const activeTutorial = useMemo(() => {
+		if (!tutorials.length) return null;
+		return tutorials.find((t) => t.slug === selectedSlug) || tutorials[0];
+	}, [tutorials, selectedSlug]);
+	if (!isOpen || !activeTutorial) return null;
+	const esId = extractYouTubeId(activeTutorial.youtube_url_es);
+	const caId = extractYouTubeId(activeTutorial.youtube_url_ca);
+	const hasBothLangs = Boolean(esId && caId);
+	const effectiveLang = videoLang === "ca" ? caId ? "ca" : "es" : esId ? "es" : caId ? "ca" : "es";
+	const activeVideoId = effectiveLang === "ca" ? caId : esId;
+	const embedUrl = activeVideoId ? getYouTubeNoCookieEmbedUrl(activeVideoId, {
+		autoplay: false,
+		hl: effectiveLang
+	}) : "";
+	const watchUrl = activeVideoId ? `https://www.youtube.com/watch?v=${activeVideoId}` : "";
+	return /* @__PURE__ */ jsx("div", {
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-label": activeTutorial.title,
+		onClick: onClose,
+		style: {
+			position: "fixed",
+			inset: 0,
+			zIndex: 9999,
+			display: "flex",
+			alignItems: "center",
+			justifyContent: "center",
+			padding: "16px",
+			backgroundColor: "rgba(2, 6, 23, 0.78)",
+			backdropFilter: "blur(6px)"
+		},
+		children: /* @__PURE__ */ jsxs("div", {
+			onClick: (e) => e.stopPropagation(),
+			style: {
+				width: "100%",
+				maxWidth: "920px",
+				maxHeight: "92vh",
+				display: "flex",
+				flexDirection: "column",
+				backgroundColor: "#0f172a",
+				color: "#f8fafc",
+				borderRadius: "20px",
+				border: "1px solid rgba(148, 163, 184, 0.22)",
+				boxShadow: "0 28px 64px rgba(0, 0, 0, 0.55)",
+				overflow: "hidden"
+			},
+			children: [/* @__PURE__ */ jsxs("div", {
+				style: {
+					display: "flex",
+					alignItems: "center",
+					justifyContent: "space-between",
+					gap: "12px",
+					padding: "16px 20px",
+					borderBottom: "1px solid rgba(148, 163, 184, 0.16)",
+					backgroundColor: "#111c33"
+				},
+				children: [/* @__PURE__ */ jsxs("div", {
+					style: {
+						minWidth: 0,
+						display: "flex",
+						alignItems: "center",
+						gap: "12px"
+					},
+					children: [/* @__PURE__ */ jsx("div", {
+						style: {
+							width: "36px",
+							height: "36px",
+							borderRadius: "10px",
+							backgroundColor: "rgba(159, 18, 57, 0.22)",
+							border: "1px solid rgba(244, 63, 94, 0.35)",
+							color: "#fda4af",
+							display: "flex",
+							alignItems: "center",
+							justifyContent: "center",
+							flexShrink: 0
+						},
+						children: /* @__PURE__ */ jsx("svg", {
+							width: "18",
+							height: "18",
+							viewBox: "0 0 24 24",
+							fill: "currentColor",
+							"aria-hidden": "true",
+							children: /* @__PURE__ */ jsx("path", { d: "M8 5.14v14l11-7-11-7z" })
+						})
+					}), /* @__PURE__ */ jsxs("div", {
+						style: { minWidth: 0 },
+						children: [sectionTitle && /* @__PURE__ */ jsx("div", {
+							style: {
+								fontSize: "0.7rem",
+								fontWeight: 700,
+								textTransform: "uppercase",
+								letterSpacing: "0.08em",
+								color: "#fda4af",
+								marginBottom: "2px"
+							},
+							children: sectionTitle
+						}), /* @__PURE__ */ jsx("h3", {
+							style: {
+								margin: 0,
+								fontSize: "1.02rem",
+								fontWeight: 700,
+								color: "#ffffff",
+								overflow: "hidden",
+								textOverflow: "ellipsis",
+								whiteSpace: "nowrap"
+							},
+							children: activeTutorial.title
+						})]
+					})]
+				}), /* @__PURE__ */ jsxs("div", {
+					style: {
+						display: "flex",
+						alignItems: "center",
+						gap: "8px",
+						flexShrink: 0
+					},
+					children: [hasBothLangs && /* @__PURE__ */ jsx("div", {
+						style: {
+							display: "inline-flex",
+							backgroundColor: "rgba(15, 23, 42, 0.8)",
+							borderRadius: "10px",
+							padding: "2px",
+							border: "1px solid rgba(148, 163, 184, 0.22)"
+						},
+						children: ["es", "ca"].map((lang) => /* @__PURE__ */ jsx("button", {
+							type: "button",
+							onClick: () => setVideoLang(lang),
+							style: {
+								padding: "4px 10px",
+								borderRadius: "8px",
+								border: "none",
+								fontSize: "0.75rem",
+								fontWeight: 700,
+								cursor: "pointer",
+								backgroundColor: effectiveLang === lang ? "#9F1239" : "transparent",
+								color: effectiveLang === lang ? "#ffffff" : "#94a3b8"
+							},
+							children: lang.toUpperCase()
+						}, lang))
+					}), /* @__PURE__ */ jsx("button", {
+						type: "button",
+						onClick: onClose,
+						"aria-label": "Cerrar videotutorial",
+						style: {
+							width: "34px",
+							height: "34px",
+							borderRadius: "10px",
+							border: "1px solid rgba(148, 163, 184, 0.25)",
+							backgroundColor: "rgba(30, 41, 59, 0.7)",
+							color: "#cbd5e1",
+							display: "flex",
+							alignItems: "center",
+							justifyContent: "center",
+							cursor: "pointer"
+						},
+						children: /* @__PURE__ */ jsxs("svg", {
+							width: "16",
+							height: "16",
+							viewBox: "0 0 24 24",
+							fill: "none",
+							stroke: "currentColor",
+							strokeWidth: "2.2",
+							strokeLinecap: "round",
+							strokeLinejoin: "round",
+							children: [/* @__PURE__ */ jsx("line", {
+								x1: "18",
+								y1: "6",
+								x2: "6",
+								y2: "18"
+							}), /* @__PURE__ */ jsx("line", {
+								x1: "6",
+								y1: "6",
+								x2: "18",
+								y2: "18"
+							})]
+						})
+					})]
+				})]
+			}), /* @__PURE__ */ jsxs("div", {
+				style: {
+					overflowY: "auto",
+					padding: "18px 20px",
+					display: "flex",
+					flexDirection: "column",
+					gap: "14px"
+				},
+				children: [
+					tutorials.length > 1 && /* @__PURE__ */ jsx("div", {
+						style: {
+							display: "flex",
+							flexWrap: "wrap",
+							gap: "8px"
+						},
+						children: tutorials.map((item, idx) => {
+							const isSelected = item.slug === activeTutorial.slug;
+							const hasVideo = Boolean(extractYouTubeId(item.youtube_url_es) || extractYouTubeId(item.youtube_url_ca));
+							return /* @__PURE__ */ jsxs("button", {
+								type: "button",
+								onClick: () => setSelectedSlug(item.slug),
+								style: {
+									display: "inline-flex",
+									alignItems: "center",
+									gap: "6px",
+									padding: "6px 12px",
+									borderRadius: "10px",
+									fontSize: "0.8rem",
+									fontWeight: 600,
+									cursor: "pointer",
+									border: isSelected ? "1px solid rgba(244, 63, 94, 0.65)" : "1px solid rgba(148, 163, 184, 0.22)",
+									backgroundColor: isSelected ? "rgba(159, 18, 57, 0.28)" : "rgba(30, 41, 59, 0.55)",
+									color: isSelected ? "#ffffff" : "#cbd5e1"
+								},
+								children: [
+									/* @__PURE__ */ jsxs("span", {
+										style: { opacity: .7 },
+										children: [idx + 1, "."]
+									}),
+									/* @__PURE__ */ jsx("span", { children: item.title }),
+									item.duration_label && /* @__PURE__ */ jsxs("span", {
+										style: {
+											fontSize: "0.72rem",
+											opacity: .75
+										},
+										children: [
+											"(",
+											item.duration_label,
+											")"
+										]
+									}),
+									!hasVideo && /* @__PURE__ */ jsx("span", {
+										style: {
+											fontSize: "0.68rem",
+											padding: "1px 6px",
+											borderRadius: "999px",
+											backgroundColor: "rgba(148, 163, 184, 0.18)",
+											color: "#94a3b8"
+										},
+										children: "Próximamente"
+									})
+								]
+							}, item.slug);
+						})
+					}),
+					/* @__PURE__ */ jsx("div", {
+						style: {
+							position: "relative",
+							width: "100%",
+							paddingTop: "56.25%",
+							borderRadius: "14px",
+							overflow: "hidden",
+							backgroundColor: "#020617",
+							border: "1px solid rgba(148, 163, 184, 0.18)"
+						},
+						children: embedUrl ? /* @__PURE__ */ jsx("iframe", {
+							src: embedUrl,
+							title: activeTutorial.title,
+							allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
+							allowFullScreen: true,
+							referrerPolicy: "strict-origin-when-cross-origin",
+							style: {
+								position: "absolute",
+								inset: 0,
+								width: "100%",
+								height: "100%",
+								border: 0
+							}
+						}, embedUrl) : /* @__PURE__ */ jsxs("div", {
+							style: {
+								position: "absolute",
+								inset: 0,
+								display: "flex",
+								flexDirection: "column",
+								alignItems: "center",
+								justifyContent: "center",
+								padding: "24px",
+								textAlign: "center",
+								gap: "10px"
+							},
+							children: [
+								/* @__PURE__ */ jsx("div", {
+									style: {
+										width: "54px",
+										height: "54px",
+										borderRadius: "16px",
+										backgroundColor: "rgba(159, 18, 57, 0.18)",
+										border: "1px solid rgba(244, 63, 94, 0.32)",
+										color: "#fda4af",
+										display: "flex",
+										alignItems: "center",
+										justifyContent: "center"
+									},
+									children: /* @__PURE__ */ jsx("svg", {
+										width: "26",
+										height: "26",
+										viewBox: "0 0 24 24",
+										fill: "currentColor",
+										children: /* @__PURE__ */ jsx("path", { d: "M8 5.14v14l11-7-11-7z" })
+									})
+								}),
+								/* @__PURE__ */ jsx("div", {
+									style: {
+										fontSize: "1rem",
+										fontWeight: 700,
+										color: "#f8fafc"
+									},
+									children: "Videotutorial disponible muy pronto"
+								}),
+								/* @__PURE__ */ jsx("div", {
+									style: {
+										fontSize: "0.85rem",
+										color: "#94a3b8",
+										maxWidth: "420px",
+										lineHeight: 1.5
+									},
+									children: "Estamos publicando este vídeo en YouTube. Cuando el enlace esté añadido, aparecerá aquí automáticamente."
+								})
+							]
+						})
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						style: {
+							display: "flex",
+							alignItems: "center",
+							justifyContent: "space-between",
+							gap: "12px",
+							flexWrap: "wrap"
+						},
+						children: [/* @__PURE__ */ jsx("div", {
+							style: {
+								flex: "1 1 320px",
+								minWidth: 0
+							},
+							children: activeTutorial.description && /* @__PURE__ */ jsx("p", {
+								style: {
+									margin: 0,
+									fontSize: "0.86rem",
+									color: "#cbd5e1",
+									lineHeight: 1.5
+								},
+								children: activeTutorial.description
+							})
+						}), /* @__PURE__ */ jsxs("div", {
+							style: {
+								display: "flex",
+								alignItems: "center",
+								gap: "10px",
+								flexWrap: "wrap"
+							},
+							children: [watchUrl && /* @__PURE__ */ jsx("a", {
+								href: watchUrl,
+								target: "_blank",
+								rel: "noopener noreferrer",
+								style: {
+									display: "inline-flex",
+									alignItems: "center",
+									gap: "6px",
+									padding: "7px 12px",
+									borderRadius: "10px",
+									border: "1px solid rgba(148, 163, 184, 0.25)",
+									color: "#e2e8f0",
+									textDecoration: "none",
+									fontSize: "0.78rem",
+									fontWeight: 600
+								},
+								children: "Ver en YouTube ↗"
+							}), portalTutorialsUrl && /* @__PURE__ */ jsx("a", {
+								href: portalTutorialsUrl,
+								target: "_blank",
+								rel: "noopener noreferrer",
+								style: {
+									display: "inline-flex",
+									alignItems: "center",
+									gap: "6px",
+									padding: "7px 12px",
+									borderRadius: "10px",
+									backgroundColor: "rgba(159, 18, 57, 0.22)",
+									border: "1px solid rgba(244, 63, 94, 0.35)",
+									color: "#fecdd3",
+									textDecoration: "none",
+									fontSize: "0.78rem",
+									fontWeight: 700
+								},
+								children: "Todos los tutoriales ↗"
+							})]
+						})]
+					})
+				]
+			})]
+		})
+	});
+};
+//#endregion
 //#region src/components/Quiz/QuizOptionButton.tsx
 var LETTERS = [
 	"A",
@@ -7095,41 +7592,6 @@ function lazyRetry(componentImport, storageKey = "magrana_lazy_retry") {
 	});
 }
 //#endregion
-//#region src/utils/media.ts
-/**
-* Comprueba si una URL corresponde a YouTube.
-*/
-function isYouTubeUrl(url) {
-	if (!url) return false;
-	return /(?:youtube\.com|youtu\.be)/i.test(url);
-}
-/**
-* Convierte cualquier enlace de YouTube (watch, youtu.be, shorts, embed o ID directo)
-* a una URL de embed lista para iframe, con soporte opcional de inicio y fin en segundos.
-*/
-function getYouTubeEmbedUrl(url, start, end) {
-	if (!url) return "";
-	let videoId = "";
-	if (url.includes("youtu.be/")) videoId = url.split("youtu.be/")[1].split(/[?#]/)[0];
-	else if (url.includes("youtube.com/shorts/")) videoId = url.split("youtube.com/shorts/")[1].split(/[?#]/)[0];
-	else if (url.includes("youtube.com/embed/")) videoId = url.split("youtube.com/embed/")[1].split(/[?#]/)[0];
-	else if (url.includes("v=")) videoId = url.split("v=")[1].split(/[&?#]/)[0];
-	else videoId = url.trim();
-	if (!videoId) return "";
-	let embedUrl = `https://www.youtube.com/embed/${videoId}?rel=0`;
-	const startSec = start !== void 0 && start !== null && start !== "" ? Number(start) : NaN;
-	const endSec = end !== void 0 && end !== null && end !== "" ? Number(end) : NaN;
-	if (!Number.isNaN(startSec) && startSec >= 0) embedUrl += `&start=${Math.floor(startSec)}`;
-	if (!Number.isNaN(endSec) && endSec > 0) embedUrl += `&end=${Math.floor(endSec)}`;
-	return embedUrl;
-}
-/**
-* Genera la URL de un código QR para compartir enlaces de salas/actividades.
-*/
-function buildQrCodeUrl(targetUrl, size = 240, margin = 1) {
-	return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(targetUrl)}&margin=${margin}`;
-}
-//#endregion
 //#region src/utils/lti.ts
 var STORAGE_PREFIX$1 = "magrana_ctx_";
 /**
@@ -10049,6 +10511,6 @@ function QuickFeedbackBank({ onPick, getCurrentText, compact = false }) {
 	});
 }
 //#endregion
-export { AppSettingsModal, AutoUpdateNotifier, Badge, Button, COMMON_MESSAGES, CURRICULAR_GLOSSARY, Card, ConfirmDialog, CountdownBadge, DEFAULT_QUICK_FEEDBACK_COMMENTS, DragDropActivity, DragDropEditor, DragDropPlayer, DraggableItem, DrawOnImagePlayer, DroppableZone, EcosystemSwitcher, EmptyState, HeatmapActivity, HeatmapEditor, HeatmapPlayer, IMPLICIT_TOPIC_PREFIX, LOCALE_META, LanguageSelector, MAGRANA_LOCALE_STORAGE_KEY, MagranaErrorBoundary, MagranaI18nProvider, PinAndWritePlayer, PinDisplay, ProfileView, QUICK_FEEDBACK_STORAGE_KEY, QuickFeedbackBank, QuizOptionButton, QuizOptionsGrid, SUPPORTED_LOCALES, SidebarProfileButton, WrittenAnswerInput, appendLangToUrl, buildQrCodeUrl, calculateGamifiedScore, calculateWeightedScore, checkLocaleDictionaries, copyToClipboard, decodeJwtPayload, detectInitialLocale, deterministicShuffle, enqueueOfflineSubmission, evaluateDragDropPinsAnswer, evaluateFillBlanksAnswer, evaluateMatchingAnswer, evaluateMultipleChoice, flushOfflineSubmissions, formatFillBlanksForDisplay, formatLocalizedDate, formatShortEsDate, formatTimeMMSS, generateJoinCode, getActivityUnitShares, getCurricularGlossary, getErrorMessage, getPendingOfflineSubmissions, getYouTubeEmbedUrl, interpolateMessage, isBlankAnswerCorrect, isPinCorrect, isPointInHeatmapZones, isYouTubeUrl, lazyRetry, normalizeCompareText, normalizeLocale, normalizeOptions, normalizeSearchText, parseFillBlanksTemplate, parseLtiUser, persistMagranaContext, removeOfflineSubmission, resolveActivityTermId, resolveImageUrl, resolveMagranaContext, resolveMessage, resolveTermTopicWeights, resolveTopicActivityWeights, safeAsync, shuffleArray, stripAccents, useBlockCopyPaste, useCountdown, useMagranaI18n };
+export { AppSettingsModal, AutoUpdateNotifier, Badge, Button, COMMON_MESSAGES, CURRICULAR_GLOSSARY, Card, ConfirmDialog, CountdownBadge, DEFAULT_QUICK_FEEDBACK_COMMENTS, DragDropActivity, DragDropEditor, DragDropPlayer, DraggableItem, DrawOnImagePlayer, DroppableZone, EcosystemSwitcher, EmptyState, HeatmapActivity, HeatmapEditor, HeatmapPlayer, IMPLICIT_TOPIC_PREFIX, LOCALE_META, LanguageSelector, MAGRANA_LOCALE_STORAGE_KEY, MagranaErrorBoundary, MagranaI18nProvider, PinAndWritePlayer, PinDisplay, ProfileView, QUICK_FEEDBACK_STORAGE_KEY, QuickFeedbackBank, QuizOptionButton, QuizOptionsGrid, SUPPORTED_LOCALES, SidebarProfileButton, TutorialVideoModal, WrittenAnswerInput, appendLangToUrl, buildQrCodeUrl, calculateGamifiedScore, calculateWeightedScore, checkLocaleDictionaries, copyToClipboard, decodeJwtPayload, detectInitialLocale, deterministicShuffle, enqueueOfflineSubmission, evaluateDragDropPinsAnswer, evaluateFillBlanksAnswer, evaluateMatchingAnswer, evaluateMultipleChoice, extractYouTubeId, flushOfflineSubmissions, formatFillBlanksForDisplay, formatLocalizedDate, formatShortEsDate, formatTimeMMSS, generateJoinCode, getActivityUnitShares, getCurricularGlossary, getErrorMessage, getPendingOfflineSubmissions, getYouTubeEmbedUrl, getYouTubeNoCookieEmbedUrl, interpolateMessage, isBlankAnswerCorrect, isPinCorrect, isPointInHeatmapZones, isYouTubeUrl, lazyRetry, normalizeCompareText, normalizeLocale, normalizeOptions, normalizeSearchText, parseFillBlanksTemplate, parseLtiUser, persistMagranaContext, removeOfflineSubmission, resolveActivityTermId, resolveImageUrl, resolveMagranaContext, resolveMessage, resolveTermTopicWeights, resolveTopicActivityWeights, safeAsync, shuffleArray, stripAccents, useBlockCopyPaste, useCountdown, useMagranaI18n };
 
 //# sourceMappingURL=index.js.map
