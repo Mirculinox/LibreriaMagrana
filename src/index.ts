@@ -16,7 +16,8 @@ export { EcosystemSwitcher }       from './components/EcosystemSwitcher/Ecosyste
 export { MagranaErrorBoundary }    from './components/MagranaErrorBoundary/MagranaErrorBoundary';
 export { AutoUpdateNotifier }      from './components/AutoUpdateNotifier/AutoUpdateNotifier';
 export { EmptyState }              from './components/EmptyState/EmptyState';
-export { TutorialVideoModal }      from './components/TutorialVideoModal/TutorialVideoModal';
+export { TutorialVideoModal }        from './components/TutorialVideoModal/TutorialVideoModal';
+export { CommunityPreviewExitModal } from './components/CommunityPreviewExitModal/CommunityPreviewExitModal';
 
 export type { SidebarProfileButtonProps }                  from './components/SidebarProfileButton/SidebarProfileButton';
 export type { AppSettingsModalProps, AppSettingsExtraItem } from './components/AppSettingsModal/AppSettingsModal';
@@ -27,6 +28,7 @@ export type { MagranaErrorBoundaryProps }                  from './components/Ma
 export type { AutoUpdateNotifierProps }                    from './components/AutoUpdateNotifier/AutoUpdateNotifier';
 export type { EmptyStateProps }                            from './components/EmptyState/EmptyState';
 export type { TutorialVideoModalProps, TutorialVideoItem } from './components/TutorialVideoModal/TutorialVideoModal';
+export type { CommunityPreviewExitModalProps, CommunityExitReason } from './components/CommunityPreviewExitModal/CommunityPreviewExitModal';
 
 // ─── Componentes Comunes de Exámenes, Cuestionarios y Salas ──────────────────
 export { QuizOptionButton }        from './components/Quiz/QuizOptionButton';

@@ -156,6 +156,21 @@ export declare function checkLocaleDictionaries(dictionaries: LocaleDictionaries
 
 export declare const COMMON_MESSAGES: LocaleDictionaries;
 
+export declare type CommunityExitReason = 'not_for_me' | 'bad_quality' | 'group_specific' | 'personal_data' | 'inappropriate';
+
+export declare const CommunityPreviewExitModal: default_2.FC<CommunityPreviewExitModalProps>;
+
+export declare interface CommunityPreviewExitModalProps {
+    open: boolean;
+    activityTitle: string;
+    isCloning?: boolean;
+    isSubmittingFeedback?: boolean;
+    onConfirmClone: () => Promise<void> | void;
+    onSubmitNoClone: (reason: CommunityExitReason, details?: string) => Promise<void> | void;
+    onSkipExit: () => void;
+    onStay?: () => void;
+}
+
 export declare const ConfirmDialog: default_2.FC<ConfirmDialogProps>;
 
 export declare interface ConfirmDialogProps {
