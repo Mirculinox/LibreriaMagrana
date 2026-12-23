@@ -2159,6 +2159,52 @@ var CommunityPreviewExitModal = ({ open, activityTitle, isCloning = false, isSub
 	});
 };
 //#endregion
+//#region src/components/CommunitySignalsBar/CommunitySignalsBar.tsx
+var CommunitySignalsBar = ({ heartsCount, checksCount, starsCount, hasHearted = false, hasStarredThisActivity = false, monthlyStarAvailable = true, isOwnActivity = false, busy = false, onToggleHeart, onGiveStar }) => {
+	const canStar = !isOwnActivity && !hasStarredThisActivity && monthlyStarAvailable && Boolean(onGiveStar);
+	return /* @__PURE__ */ jsxs("div", {
+		className: "flex flex-wrap items-center gap-1.5",
+		children: [
+			/* @__PURE__ */ jsxs("button", {
+				type: "button",
+				disabled: busy || !onToggleHeart,
+				onClick: (e) => {
+					e.stopPropagation();
+					onToggleHeart?.();
+				},
+				title: hasHearted ? "Quitar corazón" : "Dar corazón (relevancia)",
+				className: `inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold border transition-colors ${hasHearted ? "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/40" : "bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-rose-400 hover:text-rose-600"} ${onToggleHeart ? "cursor-pointer" : "cursor-default"}`,
+				children: [/* @__PURE__ */ jsx("span", { children: hasHearted ? "❤️" : "🤍" }), /* @__PURE__ */ jsx("span", {
+					className: "tabular-nums",
+					children: heartsCount
+				})]
+			}),
+			/* @__PURE__ */ jsxs("span", {
+				title: `Ha pasado ${checksCount} revisión${checksCount === 1 ? "" : "es"} positiva${checksCount === 1 ? "" : "s"} de otros docentes`,
+				className: `inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold border ${checksCount > 0 ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/35" : "bg-slate-100 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700"}`,
+				children: [/* @__PURE__ */ jsx("span", { children: "✅" }), /* @__PURE__ */ jsx("span", {
+					className: "tabular-nums",
+					children: checksCount
+				})]
+			}),
+			/* @__PURE__ */ jsxs("button", {
+				type: "button",
+				disabled: busy || !canStar,
+				onClick: (e) => {
+					e.stopPropagation();
+					if (canStar) onGiveStar?.();
+				},
+				title: isOwnActivity ? "Estrellas recibidas (no puedes dar tu estrella a tu propia actividad)" : hasStarredThisActivity ? "¡Ya diste tu Estrella mensual a esta actividad!" : monthlyStarAvailable ? "Dar tu única ⭐ Estrella del mes (+25 pts al autor)" : "Ya has usado tu ⭐ Estrella de este mes (se renueva el mes que viene)",
+				className: `inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold border transition-colors ${hasStarredThisActivity || starsCount > 0 ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40" : "bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700"} ${canStar ? "hover:bg-amber-500/25 hover:border-amber-500 cursor-pointer" : "cursor-default opacity-85"}`,
+				children: [/* @__PURE__ */ jsx("span", { children: "⭐" }), /* @__PURE__ */ jsx("span", {
+					className: "tabular-nums",
+					children: starsCount
+				})]
+			})
+		]
+	});
+};
+//#endregion
 //#region src/components/Quiz/QuizOptionButton.tsx
 var LETTERS = [
 	"A",
@@ -10655,6 +10701,6 @@ function QuickFeedbackBank({ onPick, getCurrentText, compact = false }) {
 	});
 }
 //#endregion
-export { AppSettingsModal, AutoUpdateNotifier, Badge, Button, COMMON_MESSAGES, CURRICULAR_GLOSSARY, Card, CommunityPreviewExitModal, ConfirmDialog, CountdownBadge, DEFAULT_QUICK_FEEDBACK_COMMENTS, DragDropActivity, DragDropEditor, DragDropPlayer, DraggableItem, DrawOnImagePlayer, DroppableZone, EcosystemSwitcher, EmptyState, HeatmapActivity, HeatmapEditor, HeatmapPlayer, IMPLICIT_TOPIC_PREFIX, LOCALE_META, LanguageSelector, MAGRANA_LOCALE_STORAGE_KEY, MagranaErrorBoundary, MagranaI18nProvider, PinAndWritePlayer, PinDisplay, ProfileView, QUICK_FEEDBACK_STORAGE_KEY, QuickFeedbackBank, QuizOptionButton, QuizOptionsGrid, SUPPORTED_LOCALES, SidebarProfileButton, TutorialVideoModal, WrittenAnswerInput, appendLangToUrl, buildQrCodeUrl, calculateGamifiedScore, calculateWeightedScore, checkLocaleDictionaries, copyToClipboard, decodeJwtPayload, detectInitialLocale, deterministicShuffle, enqueueOfflineSubmission, evaluateDragDropPinsAnswer, evaluateFillBlanksAnswer, evaluateMatchingAnswer, evaluateMultipleChoice, extractYouTubeId, flushOfflineSubmissions, formatFillBlanksForDisplay, formatLocalizedDate, formatShortEsDate, formatTimeMMSS, generateJoinCode, getActivityUnitShares, getCurricularGlossary, getErrorMessage, getPendingOfflineSubmissions, getYouTubeEmbedUrl, getYouTubeNoCookieEmbedUrl, interpolateMessage, isBlankAnswerCorrect, isPinCorrect, isPointInHeatmapZones, isYouTubeUrl, lazyRetry, normalizeCompareText, normalizeLocale, normalizeOptions, normalizeSearchText, parseFillBlanksTemplate, parseLtiUser, persistMagranaContext, removeOfflineSubmission, resolveActivityTermId, resolveImageUrl, resolveMagranaContext, resolveMessage, resolveTermTopicWeights, resolveTopicActivityWeights, safeAsync, shuffleArray, stripAccents, useBlockCopyPaste, useCountdown, useMagranaI18n };
+export { AppSettingsModal, AutoUpdateNotifier, Badge, Button, COMMON_MESSAGES, CURRICULAR_GLOSSARY, Card, CommunityPreviewExitModal, CommunitySignalsBar, ConfirmDialog, CountdownBadge, DEFAULT_QUICK_FEEDBACK_COMMENTS, DragDropActivity, DragDropEditor, DragDropPlayer, DraggableItem, DrawOnImagePlayer, DroppableZone, EcosystemSwitcher, EmptyState, HeatmapActivity, HeatmapEditor, HeatmapPlayer, IMPLICIT_TOPIC_PREFIX, LOCALE_META, LanguageSelector, MAGRANA_LOCALE_STORAGE_KEY, MagranaErrorBoundary, MagranaI18nProvider, PinAndWritePlayer, PinDisplay, ProfileView, QUICK_FEEDBACK_STORAGE_KEY, QuickFeedbackBank, QuizOptionButton, QuizOptionsGrid, SUPPORTED_LOCALES, SidebarProfileButton, TutorialVideoModal, WrittenAnswerInput, appendLangToUrl, buildQrCodeUrl, calculateGamifiedScore, calculateWeightedScore, checkLocaleDictionaries, copyToClipboard, decodeJwtPayload, detectInitialLocale, deterministicShuffle, enqueueOfflineSubmission, evaluateDragDropPinsAnswer, evaluateFillBlanksAnswer, evaluateMatchingAnswer, evaluateMultipleChoice, extractYouTubeId, flushOfflineSubmissions, formatFillBlanksForDisplay, formatLocalizedDate, formatShortEsDate, formatTimeMMSS, generateJoinCode, getActivityUnitShares, getCurricularGlossary, getErrorMessage, getPendingOfflineSubmissions, getYouTubeEmbedUrl, getYouTubeNoCookieEmbedUrl, interpolateMessage, isBlankAnswerCorrect, isPinCorrect, isPointInHeatmapZones, isYouTubeUrl, lazyRetry, normalizeCompareText, normalizeLocale, normalizeOptions, normalizeSearchText, parseFillBlanksTemplate, parseLtiUser, persistMagranaContext, removeOfflineSubmission, resolveActivityTermId, resolveImageUrl, resolveMagranaContext, resolveMessage, resolveTermTopicWeights, resolveTopicActivityWeights, safeAsync, shuffleArray, stripAccents, useBlockCopyPaste, useCountdown, useMagranaI18n };
 
 //# sourceMappingURL=index.js.map

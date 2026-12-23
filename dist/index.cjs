@@ -2184,6 +2184,52 @@ var CommunityPreviewExitModal = ({ open, activityTitle, isCloning = false, isSub
 	});
 };
 //#endregion
+//#region src/components/CommunitySignalsBar/CommunitySignalsBar.tsx
+var CommunitySignalsBar = ({ heartsCount, checksCount, starsCount, hasHearted = false, hasStarredThisActivity = false, monthlyStarAvailable = true, isOwnActivity = false, busy = false, onToggleHeart, onGiveStar }) => {
+	const canStar = !isOwnActivity && !hasStarredThisActivity && monthlyStarAvailable && Boolean(onGiveStar);
+	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+		className: "flex flex-wrap items-center gap-1.5",
+		children: [
+			/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+				type: "button",
+				disabled: busy || !onToggleHeart,
+				onClick: (e) => {
+					e.stopPropagation();
+					onToggleHeart?.();
+				},
+				title: hasHearted ? "Quitar corazón" : "Dar corazón (relevancia)",
+				className: `inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold border transition-colors ${hasHearted ? "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/40" : "bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-rose-400 hover:text-rose-600"} ${onToggleHeart ? "cursor-pointer" : "cursor-default"}`,
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: hasHearted ? "❤️" : "🤍" }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "tabular-nums",
+					children: heartsCount
+				})]
+			}),
+			/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+				title: `Ha pasado ${checksCount} revisión${checksCount === 1 ? "" : "es"} positiva${checksCount === 1 ? "" : "s"} de otros docentes`,
+				className: `inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold border ${checksCount > 0 ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/35" : "bg-slate-100 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700"}`,
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: "✅" }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "tabular-nums",
+					children: checksCount
+				})]
+			}),
+			/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+				type: "button",
+				disabled: busy || !canStar,
+				onClick: (e) => {
+					e.stopPropagation();
+					if (canStar) onGiveStar?.();
+				},
+				title: isOwnActivity ? "Estrellas recibidas (no puedes dar tu estrella a tu propia actividad)" : hasStarredThisActivity ? "¡Ya diste tu Estrella mensual a esta actividad!" : monthlyStarAvailable ? "Dar tu única ⭐ Estrella del mes (+25 pts al autor)" : "Ya has usado tu ⭐ Estrella de este mes (se renueva el mes que viene)",
+				className: `inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold border transition-colors ${hasStarredThisActivity || starsCount > 0 ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40" : "bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700"} ${canStar ? "hover:bg-amber-500/25 hover:border-amber-500 cursor-pointer" : "cursor-default opacity-85"}`,
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: "⭐" }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "tabular-nums",
+					children: starsCount
+				})]
+			})
+		]
+	});
+};
+//#endregion
 //#region src/components/Quiz/QuizOptionButton.tsx
 var LETTERS = [
 	"A",
@@ -10689,6 +10735,7 @@ exports.COMMON_MESSAGES = COMMON_MESSAGES;
 exports.CURRICULAR_GLOSSARY = CURRICULAR_GLOSSARY;
 exports.Card = Card;
 exports.CommunityPreviewExitModal = CommunityPreviewExitModal;
+exports.CommunitySignalsBar = CommunitySignalsBar;
 exports.ConfirmDialog = ConfirmDialog;
 exports.CountdownBadge = CountdownBadge;
 exports.DEFAULT_QUICK_FEEDBACK_COMMENTS = DEFAULT_QUICK_FEEDBACK_COMMENTS;

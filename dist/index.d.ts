@@ -171,6 +171,21 @@ export declare interface CommunityPreviewExitModalProps {
     onStay?: () => void;
 }
 
+export declare const CommunitySignalsBar: default_2.FC<CommunitySignalsBarProps>;
+
+export declare interface CommunitySignalsBarProps {
+    heartsCount: number;
+    checksCount: number;
+    starsCount: number;
+    hasHearted?: boolean;
+    hasStarredThisActivity?: boolean;
+    monthlyStarAvailable?: boolean;
+    isOwnActivity?: boolean;
+    busy?: boolean;
+    onToggleHeart?: () => void;
+    onGiveStar?: () => void;
+}
+
 export declare const ConfirmDialog: default_2.FC<ConfirmDialogProps>;
 
 export declare interface ConfirmDialogProps {

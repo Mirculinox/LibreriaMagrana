@@ -18,6 +18,7 @@ export { AutoUpdateNotifier }      from './components/AutoUpdateNotifier/AutoUpd
 export { EmptyState }              from './components/EmptyState/EmptyState';
 export { TutorialVideoModal }        from './components/TutorialVideoModal/TutorialVideoModal';
 export { CommunityPreviewExitModal } from './components/CommunityPreviewExitModal/CommunityPreviewExitModal';
+export { CommunitySignalsBar }       from './components/CommunitySignalsBar/CommunitySignalsBar';
 
 export type { SidebarProfileButtonProps }                  from './components/SidebarProfileButton/SidebarProfileButton';
 export type { AppSettingsModalProps, AppSettingsExtraItem } from './components/AppSettingsModal/AppSettingsModal';
@@ -29,6 +30,7 @@ export type { AutoUpdateNotifierProps }                    from './components/Au
 export type { EmptyStateProps }                            from './components/EmptyState/EmptyState';
 export type { TutorialVideoModalProps, TutorialVideoItem } from './components/TutorialVideoModal/TutorialVideoModal';
 export type { CommunityPreviewExitModalProps, CommunityExitReason } from './components/CommunityPreviewExitModal/CommunityPreviewExitModal';
+export type { CommunitySignalsBarProps }                            from './components/CommunitySignalsBar/CommunitySignalsBar';
 
 // ─── Componentes Comunes de Exámenes, Cuestionarios y Salas ──────────────────
 export { QuizOptionButton }        from './components/Quiz/QuizOptionButton';
